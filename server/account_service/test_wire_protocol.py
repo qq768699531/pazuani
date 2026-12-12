@@ -206,7 +206,9 @@ class WireProtocolTest(unittest.TestCase):
                 ).decode()
                 signature, header, body = plaintext.split("\n", 2)
                 self.assertEqual(signature, wire_protocol.sign(header + "\n" + body, config[1]))
-                self.assertEqual(json.loads(body), {"session_id": "pazuani-local-session-1"})
+                self.assertEqual(json.loads(body), {
+                    "session_id": "pazuani-local-session-1", "oauth_token": ""
+                })
                 connection.close()
                 connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                 connection.request("GET", "/local/test-session")

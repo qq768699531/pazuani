@@ -331,7 +331,7 @@ class AccountHandler(BaseHTTPRequestHandler):
             if self.original_test_available():
                 self.original_response(original_service.response(
                     self.server.original_config,
-                    {"session_id": original_service.TEST_SESSION["session_id"]}
+                    {"session_id": original_service.TEST_SESSION["session_id"], "oauth_token": ""}
                 ))
         elif self.path == "/api/v1/home":
             self.game_request("home")
