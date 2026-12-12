@@ -100,6 +100,11 @@ func _run() -> void:
 	account_screen.get_node("Margin/Body/Back").pressed.emit()
 	await process_frame
 	_check(app.current_screen is FrameworkPreviewScreen, "developer account page returns to directory")
+	for id: StringName in AppBootstrap.CONTENT_SCENES:
+		var scene: Node = AppBootstrap.CONTENT_SCENES[id].instantiate()
+		_check(scene is Control and scene.get_node_or_null("AppScreen") is AppScreen,
+			"%s has a navigation component" % id)
+		scene.free()
 	await _check_layouts()
 	_finish()
 
@@ -113,7 +118,7 @@ func _check_layouts() -> void:
 			var viewport := SubViewport.new()
 			viewport.size = size
 			root.add_child(viewport)
-			var ui: AppScreen = AppBootstrap.CONTENT_SCENES[id].instantiate() as AppScreen
+			var ui: Control = AppBootstrap.CONTENT_SCENES[id].instantiate() as Control
 			viewport.add_child(ui)
 			await process_frame
 			await process_frame

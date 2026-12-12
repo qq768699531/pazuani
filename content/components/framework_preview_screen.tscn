@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://content/components/framework_preview_screen.gd" id="1"]
 [ext_resource type="Theme" path="res://content/fonts/framework_ui_theme.tres" id="2"]
 [ext_resource type="Texture2D" path="res://content/art/app_icon.png" id="3"]
+[ext_resource type="Script" path="res://content/components/app_screen.gd" id="4"]
 
 [node name="FrameworkPreviewScreen" type="Control"]
 layout_mode = 3
@@ -13,6 +14,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 theme = ExtResource("2")
+
+[node name="AppScreen" type="Node" parent="."]
+script = ExtResource("4")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1

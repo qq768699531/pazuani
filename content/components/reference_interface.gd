@@ -1,5 +1,5 @@
 class_name ReferenceInterface
-extends AppScreen
+extends Control
 
 enum Category { PRE_LOGIN, HOME, SECONDARY }
 
@@ -16,6 +16,7 @@ const FRAME_SIZE: Vector2 = Vector2(720, 1232)
 @onready var frame: Control = $Margin/Body/Aspect/ReferenceFrame
 @onready var canvas: Control = $Margin/Body/Aspect/ReferenceFrame/Communication
 @onready var notice: Label = $Margin/Body/ActionNotice
+@onready var screen_navigation: AppScreen = $AppScreen
 
 var error_panel: Control
 var retry_button: Button
@@ -175,4 +176,4 @@ func _retry_preview() -> void:
 		toggle.grab_focus()
 
 func _return_to_catalog() -> void:
-	screen_requested.emit(&"framework_index")
+	screen_navigation.screen_requested.emit(&"framework_index")
