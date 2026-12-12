@@ -9,4 +9,4 @@
 
 独立账号服务使用 Python 标准库，在 `server\account_service` 中设置 `PAZUANI_LISTEN_URL` 和 `PAZUANI_ACCOUNT_DB` 后运行 `python app.py`。监听 URL 必须是带显式端口、不含路径的 IP；数据库路径必须显式指定。服务没有内置 TLS 或登录限流，云端运行必须由反向代理提供 HTTPS 和登录限流，并通过防火墙禁止直接访问后端 HTTP 端口；数据库文件也需要限制访问。
 
-此账号服务和接口是新建契约，不代表原版协议，也未接入游戏入口。原版授权流程、凭据、回调和会话尚无完整证据。旧 Godot TCP 骨架不提供账号服务。
+此账号服务、原生登录界面及衔接均为新建，不代表原版协议或画面；界面默认日文，文本由 Godot 翻译资源管理。客户端通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 指定服务；HTTP 仅允许回环地址，远程必须使用 HTTPS，回环地址指运行客户端的设备。Android 导出时须启用网络权限。Web 跨源部署时，服务端通过 `PAZUANI_GAME_ORIGINS` 指定逗号分隔的游戏来源（精确到协议、域名和端口），仅允许 HTTPS 或回环 HTTP。原版授权数据及游戏会话契约尚未完整确认，其他在线模块仍待实现。旧 Godot TCP 骨架不提供账号服务。

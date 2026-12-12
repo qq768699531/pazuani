@@ -1,8 +1,10 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Texture2D" path="res://content/art/UI_loading.png" id="1"]
 [ext_resource type="Texture2D" path="res://content/art/UI_subWindow.png" id="2"]
-[ext_resource type="FontFile" path="res://content/fonts/NotoSansSC-UI-Subset.ttf" id="3"]
+[ext_resource type="FontFile" path="res://content/fonts/NotoSansJP-UI-Subset.ttf" id="3"]
+[ext_resource type="Script" path="res://engine/login.gd" id="4"]
+[ext_resource type="Script" path="res://game/account_client.gd" id="5"]
 
 [sub_resource type="Theme" id="Theme"]
 default_font = ExtResource("3")
@@ -39,7 +41,7 @@ region = Rect2(2, 417, 248, 88)
 atlas = ExtResource("2")
 region = Rect2(252, 417, 248, 88)
 
-; 离线启动时观察到的静态画面；联网及按钮行为尚未确认。
+; 登录界面和衔接为自建，背景沿用已观察的离线画面素材。
 [node name="CommunicationError" type="ColorRect"]
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,6 +49,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
+script = ExtResource("4")
+
+[node name="AccountClient" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="Request" type="HTTPRequest" parent="AccountClient"]
+timeout = 15.0
+max_redirects = 0
+body_size_limit = 4096
 
 [node name="Aspect" type="AspectRatioContainer" parent="."]
 layout_mode = 1
@@ -60,7 +71,7 @@ stretch_mode = 2
 
 [node name="ViewportContainer" type="SubViewportContainer" parent="Aspect"]
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 0
 stretch = true
 
 [node name="Viewport" type="SubViewport" parent="Aspect/ViewportContainer"]
@@ -116,6 +127,7 @@ expand_mode = 1
 mouse_filter = 2
 
 [node name="LoadingText" type="TextureRect" parent="Aspect/ViewportContainer/Viewport/Frame"]
+visible = false
 layout_mode = 0
 offset_left = 292.0
 offset_top = 1044.0
@@ -167,12 +179,13 @@ theme_override_colors/font_color = Color(1, 0.95, 0.45, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.08, 0.02, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 44
-text = "通信エラー"
+text = "ACCOUNT_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
 
 [node name="Message" type="Label" parent="Aspect/ViewportContainer/Viewport/Frame"]
+visible = false
 layout_mode = 0
 offset_left = 48.0
 offset_top = 449.0
@@ -187,6 +200,7 @@ vertical_alignment = 1
 mouse_filter = 2
 
 [node name="ExitGraphic" type="TextureRect" parent="Aspect/ViewportContainer/Viewport/Frame"]
+visible = false
 layout_mode = 0
 offset_left = 76.0
 offset_top = 764.0
@@ -212,6 +226,7 @@ vertical_alignment = 1
 mouse_filter = 2
 
 [node name="RetryGraphic" type="TextureRect" parent="Aspect/ViewportContainer/Viewport/Frame"]
+visible = false
 layout_mode = 0
 offset_left = 368.0
 offset_top = 764.0
@@ -220,6 +235,78 @@ offset_bottom = 860.0
 texture = SubResource("Retry")
 expand_mode = 1
 mouse_filter = 2
+
+[node name="LoginPanel" type="VBoxContainer" parent="Aspect/ViewportContainer/Viewport/Frame"]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 425.0
+offset_right = 648.0
+offset_bottom = 850.0
+theme_override_constants/separation = 12
+
+[node name="Username" type="LineEdit" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+placeholder_text = "ACCOUNT_USERNAME"
+max_length = 32
+
+[node name="Password" type="LineEdit" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+placeholder_text = "ACCOUNT_PASSWORD"
+max_length = 128
+secret = true
+
+[node name="Actions" type="HBoxContainer" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Login" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/Actions"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "ACCOUNT_LOGIN"
+
+[node name="Register" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/Actions"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "ACCOUNT_REGISTER"
+
+[node name="SessionActions" type="HBoxContainer" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/SessionActions"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "ACCOUNT_STATUS"
+
+[node name="Logout" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/SessionActions"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "ACCOUNT_LOGOUT"
+
+[node name="Feedback" type="Label" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.08, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 26
+text = "ACCOUNT_PROMPT"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="RetryText" type="Label" parent="Aspect/ViewportContainer/Viewport/Frame/RetryGraphic"]
 layout_mode = 1
