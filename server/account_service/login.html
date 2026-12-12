@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account</title>
+  <link rel="stylesheet" href="/login.css">
+  <script defer src="/login.js"></script>
+</head>
+<body>
+  <main>
+    <h1>ACCOUNT</h1>
+    <p>Register or sign in to this game's account service.</p>
+    <form id="form">
+      <label>Account <input id="username" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" required></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+      <div class="buttons">
+        <button type="submit" value="login">Login</button>
+        <button type="submit" value="register">Register</button>
+      </div>
+    </form>
+    <p id="message" role="status">Connecting to game...</p>
+    <button id="cancel" type="button">Cancel</button>
+  </main>
+</body>
+</html>
