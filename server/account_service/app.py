@@ -132,7 +132,9 @@ class AccountHandler(BaseHTTPRequestHandler):
         return hashlib.sha256(token.encode("ascii")).digest() if TOKEN.fullmatch(token) else None
 
     def do_POST(self):
-        if self.path in ("/local/identities", "/local/identities/verify"):
+        if self.path in ("/local/identities", "/local/identities/verify",
+                         "/local/sessions", "/local/sessions/verify",
+                         "/local/sessions/revoke"):
             self.local_identity_request()
             return
         if self.path == "/api/v1/battles":
@@ -189,13 +191,32 @@ class AccountHandler(BaseHTTPRequestHandler):
                     raise ValueError
                 digest = local_identity.device_hash(data["device_id"])
                 self.respond(201, local_identity.create(self.server.db, digest))
-            else:
+            elif self.path in ("/local/identities/verify", "/local/sessions"):
                 tokens = self.headers.get_all("X-Local-Session", [])
                 if set(data) != {"user_id", "device_id"}:
                     raise ValueError
                 digest = local_identity.device_hash(data["device_id"])
-                valid = len(tokens) == 1 and local_identity.verify(
-                    self.server.db, data["user_id"], digest, tokens[0]
+                token = tokens[0] if len(tokens) == 1 else ""
+                if self.path == "/local/identities/verify":
+                    valid = local_identity.verify(self.server.db, data["user_id"], digest, token)
+                    self.respond(200 if valid else 401, {"valid": valid})
+                else:
+                    session = local_identity.create_session(
+                        self.server.db, data["user_id"], digest, token
+                    )
+                    if session is None:
+                        self.respond(401, {"error": "invalid credentials"})
+                    else:
+                        self.respond(201, {"local_session_id": session})
+            else:
+                tokens = self.headers.get_all("X-Local-Session", [])
+                if set(data) != {"user_id", "device_id", "local_session_id"}:
+                    raise ValueError
+                digest = local_identity.device_hash(data["device_id"])
+                token = tokens[0] if len(tokens) == 1 else ""
+                valid = local_identity.verify_session(
+                    self.server.db, data["user_id"], digest, token, data["local_session_id"],
+                    revoke=self.path == "/local/sessions/revoke"
                 )
                 self.respond(200 if valid else 401, {"valid": valid})
         except (ValueError, UnicodeError):
