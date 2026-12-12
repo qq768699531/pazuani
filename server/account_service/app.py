@@ -1,6 +1,7 @@
 """独立服务：账号原型与已核实的原版请求。"""
 
 import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -9,9 +10,11 @@ import socket
 import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
 
 import accounts
 import game_state
+import local_identity
 import original_service
 from config import game_origins, parse_config
 
@@ -24,13 +27,19 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 class AccountServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, db, origins=(), seed=None, original_config=None):
+    def __init__(self, address, db, origins=(), seed=None, original_config=None,
+                 local_identity_enabled=False):
         self.db = db
         self.origins = tuple(origins)
         self.seed = seed
         self.original_config = original_config
+        self.local_identity_enabled = local_identity_enabled
+        if local_identity_enabled and not ipaddress.ip_address(address[0]).is_loopback:
+            raise ValueError("local identity requires a loopback listener")
         accounts.initialize_db(db)
         game_state.initialize_db(db)
+        if local_identity_enabled:
+            local_identity.initialize_db(db)
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, AccountHandler)
@@ -123,6 +132,9 @@ class AccountHandler(BaseHTTPRequestHandler):
         return hashlib.sha256(token.encode("ascii")).digest() if TOKEN.fullmatch(token) else None
 
     def do_POST(self):
+        if self.path in ("/local/identities", "/local/identities/verify"):
+            self.local_identity_request()
+            return
         if self.path == "/api/v1/battles":
             self.game_request("start")
             return
@@ -152,6 +164,44 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(400, {"error": "invalid request"})
         except sqlite3.Error as error:
             logging.error("Account database error: %s", type(error).__name__)
+            self.respond(500, {"error": "service unavailable"})
+
+    def local_identity_request(self):
+        if not self.server.local_identity_enabled:
+            self.respond(404, {"error": "not found"})
+            return
+        hosts = self.headers.get_all("Host", [])
+        if (not ipaddress.ip_address(self.client_address[0]).is_loopback
+                or self.headers.get_all("Origin") or len(hosts) != 1):
+            self.respond(403, {"error": "local access required"})
+            return
+        try:
+            host = urlsplit("http://" + hosts[0])
+            if (not host.hostname or host.username is not None or host.password is not None
+                    or host.path or host.query or host.fragment
+                    or host.port != self.server.server_address[1]
+                    or (host.hostname != "localhost"
+                        and not ipaddress.ip_address(host.hostname).is_loopback)):
+                raise ValueError
+            data = self.json_body()
+            if self.path == "/local/identities":
+                if set(data) != {"device_id"}:
+                    raise ValueError
+                digest = local_identity.device_hash(data["device_id"])
+                self.respond(201, local_identity.create(self.server.db, digest))
+            else:
+                tokens = self.headers.get_all("X-Local-Session", [])
+                if set(data) != {"user_id", "device_id"}:
+                    raise ValueError
+                digest = local_identity.device_hash(data["device_id"])
+                valid = len(tokens) == 1 and local_identity.verify(
+                    self.server.db, data["user_id"], digest, tokens[0]
+                )
+                self.respond(200 if valid else 401, {"valid": valid})
+        except (ValueError, UnicodeError):
+            self.respond(400, {"error": "invalid request"})
+        except sqlite3.Error as error:
+            logging.error("Local identity database error: %s", type(error).__name__)
             self.respond(500, {"error": "service unavailable"})
 
     def session_request(self, revoke):
@@ -266,7 +316,11 @@ def main():
     seed_path = os.environ.get("PAZUANI_GAME_SEED")
     seed = game_state.load_seed(seed_path) if seed_path else None
     original_config = original_service.load_config(os.environ)
-    server = AccountServer((host, port), db, game_origins(os.environ), seed, original_config)
+    local_mode = os.environ.get("PAZUANI_LOCAL_IDENTITY", "0")
+    if local_mode not in ("0", "1"):
+        raise ValueError("PAZUANI_LOCAL_IDENTITY must be 0 or 1")
+    server = AccountServer((host, port), db, game_origins(os.environ), seed,
+                           original_config, local_identity_enabled=local_mode == "1")
     logging.info("Account service listening on %s:%d", host, port)
     try:
         server.serve_forever()
