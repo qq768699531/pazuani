@@ -198,6 +198,17 @@ class WireProtocolTest(unittest.TestCase):
 
             try:
                 connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", original_service.TEMPORARY_CREDENTIAL_PATH)
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                plaintext = wire_protocol.transform(
+                    base64.b64decode(response.read(), validate=True), config[0]
+                ).decode()
+                signature, header, body = plaintext.split("\n", 2)
+                self.assertEqual(signature, wire_protocol.sign(header + "\n" + body, config[1]))
+                self.assertEqual(json.loads(body), {"session_id": "pazuani-local-session-1"})
+                connection.close()
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                 connection.request("GET", "/local/test-session")
                 response = connection.getresponse()
                 self.assertEqual(response.status, 200)
@@ -205,6 +216,15 @@ class WireProtocolTest(unittest.TestCase):
                 connection.close()
                 self.assertEqual(session, {"user_id": "1", "session_id": "pazuani-local-session-1"})
                 claim = {**session, "device_id": "test"}
+                token_request = {**claim, "verifier": ""}
+                self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH, token_request),
+                                 (200, {"session_id": "pazuani-local-session-1"}))
+                self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH,
+                                         {**claim, "verifier": None})[0], 400)
+                self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH,
+                                         token_request, signed=False)[0], 400)
+                self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH, token_request,
+                                         {"Origin": "https://example.test"})[0], 403)
                 self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim),
                                  (200, {"result": 0}))
                 create = {**claim, "character_id": 123, "inviteCode": ""}
@@ -228,6 +248,14 @@ class WireProtocolTest(unittest.TestCase):
                 connection.close()
                 server.original_test_enabled = False
                 self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim)[0], 404)
+                self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH, token_request)[0],
+                                 404)
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", original_service.TEMPORARY_CREDENTIAL_PATH)
+                response = connection.getresponse()
+                self.assertEqual(response.status, 404)
+                response.read()
+                connection.close()
                 connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                 connection.request("GET", "/local/test-session")
                 response = connection.getresponse()

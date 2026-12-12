@@ -142,8 +142,9 @@ class AccountHandler(BaseHTTPRequestHandler):
         return hashlib.sha256(token.encode("ascii")).digest() if TOKEN.fullmatch(token) else None
 
     def do_POST(self):
-        if self.path in (original_service.SAVE_CHECK_PATH, original_service.SAVE_CREATE_PATH):
-            self.original_save_request()
+        if self.path in (original_service.SAVE_CHECK_PATH, original_service.SAVE_CREATE_PATH,
+                         original_service.TOKEN_CREDENTIAL_PATH):
+            self.original_test_post()
             return
         if self.path in ("/local/identities", "/local/identities/verify",
                          "/local/sessions", "/local/sessions/verify",
@@ -247,16 +248,21 @@ class AccountHandler(BaseHTTPRequestHandler):
             logging.error("Local identity database error: %s", type(error).__name__)
             self.respond(500, {"error": "service unavailable"})
 
-    def original_save_request(self):
+    def original_test_available(self):
         if not self.server.original_test_enabled:
             self.respond(404, {"error": "not found"})
-            return
+            return False
         access_error = self.local_access()
         if access_error:
             self.respond(access_error, {"error": "local access required"})
-            return
+            return False
         if self.server.original_config is None:
             self.respond(503, {"error": "original service not configured"})
+            return False
+        return True
+
+    def original_test_post(self):
+        if not self.original_test_available():
             return
         try:
             lengths = self.headers.get_all("Content-Length", [])
@@ -273,7 +279,13 @@ class AccountHandler(BaseHTTPRequestHandler):
                 raise ValueError("invalid request form")
             config = self.server.original_config
             payload = wire_protocol.decode_signed_form(body, config[0], config[1])
-            data = original_service.test_save_request(self.server.db, self.path, payload)
+            if self.path == original_service.TOKEN_CREDENTIAL_PATH:
+                if not all(isinstance(payload.get(name), str)
+                           for name in ("verifier", "session_id", "user_id", "device_id")):
+                    raise ValueError("invalid test session request")
+                data = {"session_id": original_service.TEST_SESSION["session_id"]}
+            else:
+                data = original_service.test_save_request(self.server.db, self.path, payload)
             self.original_response(original_service.response(config, data))
         except (ValueError, UnicodeError):
             self.respond(400, {"error": "invalid request"})
@@ -315,6 +327,12 @@ class AccountHandler(BaseHTTPRequestHandler):
                 self.respond(503, {"error": "original service not configured"})
                 return
             self.original_response(original_service.version_response(self.server.original_config))
+        elif self.path == original_service.TEMPORARY_CREDENTIAL_PATH:
+            if self.original_test_available():
+                self.original_response(original_service.response(
+                    self.server.original_config,
+                    {"session_id": original_service.TEST_SESSION["session_id"]}
+                ))
         elif self.path == "/api/v1/home":
             self.game_request("home")
         elif self.path not in ("/api/session", "/api/v1/session"):

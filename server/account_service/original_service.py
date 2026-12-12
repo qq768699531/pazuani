@@ -9,13 +9,15 @@ import wire_protocol
 
 
 VERSION_PATH = "/~app03/v63000/request_app_version.php"
+TEMPORARY_CREDENTIAL_PATH = "/~app03/v63000/request_temporary_credential.php"
+TOKEN_CREDENTIAL_PATH = "/~app03/v63000/request_token_credential.php"
 SAVE_CHECK_PATH = "/~app03/v63000/request_savedata_check.php"
 SAVE_CREATE_PATH = "/~app03/v63000/request_savedata_create.php"
 TEST_SESSION = {"user_id": "1", "session_id": "pazuani-local-session-1"}
 REQUEST_PATHS = frozenset({
     VERSION_PATH,
-    "/~app03/v63000/request_temporary_credential.php",
-    "/~app03/v63000/request_token_credential.php",
+    TEMPORARY_CREDENTIAL_PATH,
+    TOKEN_CREDENTIAL_PATH,
     SAVE_CHECK_PATH,
     SAVE_CREATE_PATH,
     "/~app03/v63000/request_mypage.php",
