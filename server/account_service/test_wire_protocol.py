@@ -110,6 +110,28 @@ class WireProtocolTest(unittest.TestCase):
                 server.server_close()
                 thread.join()
 
+    def test_request_log_omits_query_and_unknown_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"))
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                with self.assertLogs(level="INFO") as logs:
+                    for path in (original_service.VERSION_PATH + "?secret-query",
+                                 "/secret-path"):
+                        connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                        connection.request("GET", path)
+                        response = connection.getresponse()
+                        response.read()
+                        connection.close()
+                self.assertIn("HTTP GET " + original_service.VERSION_PATH + " 404", logs.output[0])
+                self.assertIn("HTTP GET <other> 404", logs.output[1])
+                self.assertNotIn("secret", "".join(logs.output))
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+
 
 if __name__ == "__main__":
     unittest.main()

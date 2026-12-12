@@ -7,6 +7,14 @@ import wire_protocol
 
 
 VERSION_PATH = "/~app03/v63000/request_app_version.php"
+REQUEST_PATHS = frozenset({
+    VERSION_PATH,
+    "/~app03/v63000/request_temporary_credential.php",
+    "/~app03/v63000/request_token_credential.php",
+    "/~app03/v63000/request_savedata_check.php",
+    "/~app03/v63000/request_savedata_create.php",
+    "/~app03/v63000/request_mypage.php",
+})
 
 
 def load_config(environ):

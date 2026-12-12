@@ -49,3 +49,5 @@ JSON 请求使用 `Content-Type: application/json`；除注册和登录外均使
 版本检查使用 `GET /~app03/v63000/request_app_version.php`，响应正文含整数 `app_version`。原版传输使用 UTF-8、RC4、Base64 和 HMAC-SHA1；响应解密后依次为签名、响应头、响应正文，以换行分隔。携带数据的请求使用 `data` 表单字段，签名开启时还携带 `signature`。目前仅版本检查已接入；认证、存档、主页及战斗等接口和状态变化仍未完成，不能据此认定 APK 可玩。
 
 启用版本检查时须同时设置 `PAZUANI_ORIGINAL_CIPHER_KEY_FILE`、`PAZUANI_ORIGINAL_SIGNATURE_KEY_FILE` 和 `PAZUANI_ORIGINAL_APP_VERSION`。前两项指定包含原始密钥字节的本地文件；不要将密钥或密钥文件提交到仓库。版本号是本地服务的配置，不代表已知的原服务器配置。未配置时版本请求返回 503；仅配置部分项目或密钥为空时服务拒绝启动。其他原版接口没有开放猜测的响应。
+
+访问日志仅记录方法、状态码及少量已确认的固定路径；其他路径记为 `<other>`，不记录查询参数、请求正文或凭据。

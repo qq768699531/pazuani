@@ -49,6 +49,15 @@ class AccountHandler(BaseHTTPRequestHandler):
         # URL 和请求头均可能含有敏感信息。
         pass
 
+    def log_request(self, code="-", size="-"):
+        path = getattr(self, "path", "").partition("?")[0]
+        if path not in original_service.REQUEST_PATHS:
+            path = "<other>"
+        method = getattr(self, "command", None)
+        if method not in ("GET", "POST", "PUT", "DELETE", "OPTIONS"):
+            method = "<other>"
+        logging.info("HTTP %s %s %s", method, path, code)
+
     def respond(self, status, payload=None):
         body = b"" if payload is None else json.dumps(
             payload, ensure_ascii=True, separators=(",", ":")
