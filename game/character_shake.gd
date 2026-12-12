@@ -1,6 +1,7 @@
 class_name CharacterShake
 extends RefCounted
 
+# 触发条件及原版随机序列尚未确认。
 var remaining: float = 0.0
 var origin: Vector3 = Vector3.ZERO
 var horizontal_range: Vector2 = Vector2.ZERO

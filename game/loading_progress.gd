@@ -1,6 +1,7 @@
 class_name LoadingProgress
 extends RefCounted
 
+# 预览没有真实请求；调用方须提供数量并在每个周期结束时清零。
 signal changed(completed: int, total: int)
 
 const MAX_REQUEST_COUNT: int = 2147483647

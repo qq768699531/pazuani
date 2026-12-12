@@ -17,6 +17,10 @@ window/size/window_width_override=450
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 
+[network]
+
+service/base_url=""
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

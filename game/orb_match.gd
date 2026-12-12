@@ -1,6 +1,7 @@
 class_name OrbMatch
 extends RefCounted
 
+# 共享计数记录遍历边而非不同格数；访问记录仅用于检查。
 var matched: bool = false
 var edge_count: int = 0
 var status: int = 0
@@ -68,6 +69,7 @@ func _walk(origin: Vector2i, directions: int) -> bool:
 			continue
 		if _types[origin.y * _width + origin.x] != _types[next.y * _width + next.x]:
 			continue
+		# 失败分支不回退共享计数。
 		edge_count += 1
 		if edge_count > 2:
 			return true

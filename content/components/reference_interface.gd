@@ -48,10 +48,10 @@ func _atlas(texture: Texture2D, region: Rect2) -> AtlasTexture:
 	result.region = region
 	return result
 
-func _image(parent: Control, node_name: String, region: Rect2, rectangle: Rect2) -> TextureRect:
+func _image(parent: Control, node_name: String, texture: AtlasTexture, rectangle: Rect2) -> TextureRect:
 	var image := TextureRect.new()
 	image.name = node_name
-	image.texture = _atlas(LoadingAtlas, region)
+	image.texture = texture
 	image.position = rectangle.position
 	image.size = rectangle.size
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -59,6 +59,7 @@ func _image(parent: Control, node_name: String, region: Rect2, rectangle: Rect2)
 	parent.add_child(image)
 	return image
 
+# 原版加载动画时序尚未确认，预览图案暂保持静态。
 func _build_loading_layer() -> void:
 	var background := ColorRect.new()
 	background.name = "BlackBackground"
@@ -70,10 +71,10 @@ func _build_loading_layer() -> void:
 		for column: int in range(8):
 			var width: int = mini(96, 720 - column * 96)
 			_image(canvas, "Wave%d_%d" % [row, column],
-				Rect2(289, 4, width, 80), Rect2(column * 96, row, width, 80))
-	_image(canvas, "Cloud", Rect2(2, 104, 155, 111), Rect2(565, 1041, 155, 111))
-	_image(canvas, "LoadingText", Rect2(20, 2, 104, 26), Rect2(292, 1044, 104, 26))
-	_image(canvas, "Mascot", Rect2(126, 2, 64, 65), Rect2(607, 1042, 70, 71))
+				_atlas(LoadingAtlas, Rect2(289, 4, width, 80)), Rect2(column * 96, row, width, 80))
+	_image(canvas, "Cloud", _atlas(LoadingAtlas, Rect2(2, 104, 155, 111)), Rect2(565, 1041, 155, 111))
+	_image(canvas, "LoadingText", _atlas(LoadingAtlas, Rect2(20, 2, 104, 26)), Rect2(292, 1044, 104, 26))
+	_image(canvas, "Mascot", _atlas(LoadingAtlas, Rect2(126, 2, 64, 65)), Rect2(607, 1042, 70, 71))
 
 func _label(text: String, rectangle: Rect2, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -116,12 +117,12 @@ func _build_error_panel() -> void:
 	error_panel.add_child(_label(
 		"ネットワークに\n接続できませんでした。\n電波の良いところで\n再度お試しください。",
 		Rect2(48, 449, 624, 200), 32, Color.WHITE))
-	exit_button = _error_button("終了する", Rect2(76, 764, 280, 96), Rect2(2, 417, 248, 88))
-	retry_button = _error_button("リトライ", Rect2(368, 764, 280, 96), Rect2(252, 417, 248, 88))
+	exit_button = _error_button("終了する", Rect2(76, 764, 280, 96), _atlas(WindowAtlas, Rect2(2, 417, 248, 88)))
+	retry_button = _error_button("リトライ", Rect2(368, 764, 280, 96), _atlas(WindowAtlas, Rect2(252, 417, 248, 88)))
 	exit_button.pressed.connect(_return_to_catalog)
 	retry_button.pressed.connect(_retry_preview)
 
-func _error_button(text: String, rectangle: Rect2, region: Rect2) -> Button:
+func _error_button(text: String, rectangle: Rect2, texture: AtlasTexture) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.position = rectangle.position
@@ -130,7 +131,7 @@ func _error_button(text: String, rectangle: Rect2, region: Rect2) -> Button:
 	button.add_theme_constant_override("outline_size", 6)
 	button.add_theme_color_override("font_outline_color", Color(0.2, 0.08, 0.02))
 	var style := StyleBoxTexture.new()
-	style.texture = _atlas(WindowAtlas, region)
+	style.texture = texture
 	style.texture_margin_left = 70
 	style.texture_margin_right = 70
 	style.content_margin_left = 8

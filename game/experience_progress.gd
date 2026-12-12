@@ -1,6 +1,7 @@
 class_name ExperienceProgress
 extends RefCounted
 
+# 阈值必须来自实际数据；结果为 1 不代表已经升级。
 static func calculate(experience: int, current_threshold: int, next_threshold: int) -> float:
 	for value: int in [experience, current_threshold, next_threshold]:
 		if value < ScalarMath.MIN_INTEGER or value > ScalarMath.MAX_INTEGER:

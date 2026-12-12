@@ -1,6 +1,7 @@
 class_name CounterDamage
 extends RefCounted
 
+# 仅计算显式输入，不负责选目标、随机采样或战斗状态。
 static func calculate(
 	player_attack: int,
 	sampled_percent: int,
@@ -14,16 +15,16 @@ static func calculate(
 ) -> Dictionary[String, Variant]:
 	for value: int in [player_attack, sampled_percent, attribute_relation, defense]:
 		if value < ScalarMath.MIN_INTEGER or value > ScalarMath.MAX_INTEGER:
-			push_error("Counter arithmetic requires actual signed 32-bit integer inputs.")
+			push_error(error_string(ERR_INVALID_PARAMETER))
 			return {}
 	for value: float in [counter_rate, skill_rate, sequence_rate, boost_rate]:
 		if not is_finite(value):
-			push_error("Counter arithmetic requires actual finite rate inputs.")
+			push_error(error_string(ERR_INVALID_PARAMETER))
 			return {}
 	var rates := PackedFloat32Array([counter_rate, skill_rate, boost_rate])
 	for value: float in rates:
 		if not is_finite(value):
-			push_error("Counter arithmetic requires finite single precision rate inputs.")
+			push_error(error_string(ERR_INVALID_PARAMETER))
 			return {}
 	var attack: float = ScalarMath.single_precision(float(player_attack))
 	var percent: float = ScalarMath.single_precision(float(sampled_percent))
@@ -33,24 +34,24 @@ static func calculate(
 	if attribute_relation == 1 or attribute_relation == 2:
 		var attribute_rate: float = ScalarMath.single_precision(selected_attribute_rate)
 		if not is_finite(attribute_rate):
-			push_error("Counter arithmetic requires the actual selected attribute rate.")
+			push_error(error_string(ERR_INVALID_PARAMETER))
 			return {}
 		value = ScalarMath.single_precision(value * attribute_rate)
 	value = ScalarMath.single_precision(rates[1] * value)
 	var sequence_single: float = ScalarMath.single_precision(sequence_rate)
 	if not is_finite(sequence_single):
-		push_error("Counter arithmetic requires a sequence rate convertible to finite single precision.")
+		push_error(error_string(ERR_INVALID_PARAMETER))
 		return {}
 	value = ScalarMath.single_precision(value * sequence_single)
 	value = ScalarMath.single_precision(value * rates[2])
 	if not is_finite(value):
-		push_error("Counter arithmetic does not support nonfinite intermediate damage.")
+		push_error(error_string(ERR_INVALID_PARAMETER))
 		return {}
 	var adjusted: float = DamageAdjustment.against_defense(value, defense)
 	if not is_finite(adjusted):
 		return {}
 	if adjusted < -9223372036854775808.0 or adjusted >= 9223372036854775808.0:
-		push_error("Counter arithmetic supports only damage convertible to a signed 64-bit integer.")
+		push_error(error_string(ERR_INVALID_PARAMETER))
 		return {}
 	var raw_damage: int = int(adjusted)
 	return {

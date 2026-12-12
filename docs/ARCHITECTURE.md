@@ -1,43 +1,12 @@
-# 框架架构
+# 项目约束与运行
 
-**更新：** 2026-12-11 · [游戏设计文档](GDD.md)
+- 不以兜底掩盖问题，只修复根因；Godot 错误使用引擎原生错误信息推送，不自定义错误信息。
+- 优先用清晰的结构和命名表达意图，必要时以精炼注释说明非显然原因；文档保持精简。
+- 注释使用中文；项目函数调用层级不超过三层。
+- 引擎层包含动画逻辑，保留已有动画实现与资源。
+- 使用 Godot 原生机制；不推定原版规则、场景转场或服务契约，仅使用已确认授权的素材。
+- Godot 4.7.2 是当前框架基线，不代表全游戏移植完成。
 
-本文描述还原项目自身的组织方式，不推断原版游戏采用相同的内部层次。
+服务器：设置 `PAZUANI_LISTEN_URL` 后运行 `godot --headless --path . --script res://server/main.gd`；追加 `-- --check` 可在成功绑定后退出。监听 URL 必须是带显式端口的本机 IP，例如本地 `http://127.0.0.1:8080` 或云端 `http://0.0.0.0:8080`，不能用公网域名。当前只接受并关闭连接，不实现 HTTP、游戏协议或 TLS；未来 HTTPS 需由反向代理终止 TLS。
 
-## 职责划分
-| 层次 | 职责 | 当前范围 |
-|---|---|---|
-| 引擎层 | Godot 项目设置、主场景、生命周期与场景装载 | 维护界面节点容器，并按界面标识切换场景 |
-| 游戏逻辑层 | 应用流程，以及后续确认过的游戏规则 | 选择初始预览目录并转发目录发出的预览请求 |
-| 游戏内容层 | 界面场景、表现，以及后续确认过的游戏数据 | 一个预览目录、三类独立界面、共用通信界面、已确认的图标和界面图像；保留早期占位页，不含玩法 |
-
-## 启动流程
-项目配置的主场景实例化应用流程节点。逻辑层请求显示框架目录；引擎层根据本项目的界面标识装载场景实例，并替换界面容器中的当前子场景。这个目录及其链接仅用于检查预览，不能代表原版场景顺序或转场条件。
-
-## 预览交互
-目录提供进入游戏前、游戏前主界面、游戏中次要界面三个独立入口，均可返回目录。每类使用相同的已观察通信界面，但有独立的用途和未知范围说明。主界面入口只显示目前观察到的加载状态，不补造主页菜单；进入游戏前的入口不实现或模拟平台认证。
-
-错误层支持本地显示、隐藏及返回目录；重试只关闭预览弹窗，不进行连接或登录。便利导航及按钮替代动作始终标注为开发预览，不代表原版转场或服务结果。页面打开及关闭错误层后均设置可操作的键盘焦点。
-
-## 游戏界面覆盖
-原作主要场景和界面范围见 [游戏设计文档](GDD.md#主要场景与登录)。当前三类 Godot 场景是用户要求的项目组织方式，不表示原作有相同的场景划分。可见通信元素使用原图；错误文字以现有授权字体排版，加载图案不擅自添加未经确认的动画时序。
-
-外层使用容器和固定比例适配，内部保留通信界面的参考比例。自动检查覆盖竖屏、较短竖屏及横屏；原作是否支持横屏并未因此得到确认。
-
-## 边界
-- 使用 Godot 原生项目、节点、场景和资源机制；不引入第三方游戏框架或自定义引擎抽象。
-- 三层仅划分本项目职责，不对应或推断原版内部结构。
-- 不把界面清单顺序当成运行时导航顺序；每条转场须有独立的原版依据。
-- 仅接入用户确认有权使用且用途有依据的游戏资源；其他素材在用途确认前不导入。
-- 当前基础不实现玩法规则，也不接入在线服务、账号系统或持久化。
-- 当前框架基线为 Godot 4.7.2；本里程碑不代表完成全游戏引擎迁移，也不作最终引擎定案。
-
-## 当前文件
-- 引擎入口与场景切换：[app_bootstrap.gd](../engine/app_bootstrap.gd)、[bootstrap.tscn](../engine/bootstrap.tscn)。
-- 初始流程与预览导航事件：[app_flow.gd](../game_logic/app_flow.gd)。
-- 目录与三类独立场景：[framework_index.tscn](../content/screens/framework_index.tscn)、[pre_login.tscn](../content/screens/pre_login.tscn)、[home.tscn](../content/screens/home.tscn)、[secondary_interface.tscn](../content/screens/secondary_interface.tscn)。
-- 共用预览界面：[framework_preview_screen.tscn](../content/components/framework_preview_screen.tscn)；可观察通信界面：[reference_interface.tscn](../content/components/reference_interface.tscn)、[reference_interface.gd](../content/components/reference_interface.gd)。
-- 游戏应用图标：[app_icon.png](../content/art/app_icon.png)；来源与使用权记录：[asset_manifest.json](../content/art/asset_manifest.json)。
-- 通信加载和窗口图像：[UI_loading.png](../content/art/UI_loading.png)、[UI_subWindow.png](../content/art/UI_subWindow.png)；只接入用途已确认的图像。
-- 预览中文字形：[Noto Sans SC 子集](../content/fonts/NotoSansSC-UI-Subset.ttf)，依 SIL Open Font License 1.1 附带授权文本。
-- 交互回归测试：[test_framework_navigation.gd](../tests/test_framework_navigation.gd)。
+客户端：通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 配置 HTTP/HTTPS 访问 URL，环境变量优先，空值表示未配置。当前只验证配置，不发起请求；协议、认证与权威状态尚未确认。
