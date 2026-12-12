@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://content/art/UI_loading.png" id="1"]
 [ext_resource type="Texture2D" path="res://content/art/UI_subWindow.png" id="2"]
-[ext_resource type="FontFile" path="res://content/fonts/NotoSansSC-UI-Subset.ttf" id="3"]
+[ext_resource type="FontFile" path="res://content/fonts/NotoSansJP-UI-Subset.ttf" id="3"]
 [ext_resource type="Script" path="res://engine/login.gd" id="4"]
 [ext_resource type="Script" path="res://game/account_client.gd" id="5"]
 
@@ -179,7 +179,7 @@ theme_override_colors/font_color = Color(1, 0.95, 0.45, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.08, 0.02, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 44
-text = "ACCOUNT"
+text = "ACCOUNT_TITLE"
 horizontal_alignment = 1
 vertical_alignment = 1
 mouse_filter = 2
@@ -244,6 +244,21 @@ offset_right = 648.0
 offset_bottom = 850.0
 theme_override_constants/separation = 12
 
+[node name="Username" type="LineEdit" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+placeholder_text = "ACCOUNT_USERNAME"
+max_length = 32
+
+[node name="Password" type="LineEdit" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+placeholder_text = "ACCOUNT_PASSWORD"
+max_length = 128
+secret = true
+
 [node name="Actions" type="HBoxContainer" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -253,7 +268,14 @@ custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
-text = "Open account page"
+text = "ACCOUNT_LOGIN"
+
+[node name="Register" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/Actions"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "ACCOUNT_REGISTER"
 
 [node name="SessionActions" type="HBoxContainer" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
 visible = false
@@ -265,14 +287,14 @@ custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
-text = "Check status"
+text = "ACCOUNT_STATUS"
 
 [node name="Logout" type="Button" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel/SessionActions"]
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 32
-text = "Logout"
+text = "ACCOUNT_LOGOUT"
 
 [node name="Feedback" type="Label" parent="Aspect/ViewportContainer/Viewport/Frame/LoginPanel"]
 custom_minimum_size = Vector2(0, 110)
@@ -281,7 +303,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.08, 0.02, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 26
-text = "Open the account page to register or log in."
+text = "ACCOUNT_PROMPT"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2

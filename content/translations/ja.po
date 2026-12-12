@@ -1,0 +1,73 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgid "ACCOUNT_TITLE"
+msgstr "アカウント"
+
+msgid "ACCOUNT_USERNAME"
+msgstr "アカウント名"
+
+msgid "ACCOUNT_PASSWORD"
+msgstr "パスワード"
+
+msgid "ACCOUNT_LOGIN"
+msgstr "ログイン"
+
+msgid "ACCOUNT_REGISTER"
+msgstr "新規登録"
+
+msgid "ACCOUNT_STATUS"
+msgstr "ログイン状態"
+
+msgid "ACCOUNT_LOGOUT"
+msgstr "ログアウト"
+
+msgid "ACCOUNT_PROMPT"
+msgstr "アカウント名とパスワードを入力してください。"
+
+msgid "ACCOUNT_CONNECTING"
+msgstr "接続中..."
+
+msgid "ACCOUNT_BUSY"
+msgstr "処理中です。しばらくお待ちください。"
+
+msgid "ACCOUNT_INVALID_ACTION"
+msgstr "操作が無効です。"
+
+msgid "ACCOUNT_INVALID_URL"
+msgstr "接続先が無効です。遠隔サーバーには HTTPS が必要です。"
+
+msgid "ACCOUNT_INVALID_FORMAT"
+msgstr "アカウント名は半角英数字と「_」で3～32文字、パスワードは8～128文字です。"
+
+msgid "ACCOUNT_REQUEST_ERROR"
+msgstr "接続を開始できませんでした。"
+
+msgid "ACCOUNT_CONNECTION_ERROR"
+msgstr "接続できませんでした。通信環境を確認してください。"
+
+msgid "ACCOUNT_SESSION_EXPIRED"
+msgstr "ログインの有効期限が切れました。もう一度ログインしてください。"
+
+msgid "ACCOUNT_SERVICE_ERROR"
+msgstr "サーバーエラー（HTTP {status}）。"
+
+msgid "ACCOUNT_INCORRECT_PASSWORD"
+msgstr "アカウント名またはパスワードが違います。"
+
+msgid "ACCOUNT_EXISTS"
+msgstr "このアカウント名は既に使われています。"
+
+msgid "ACCOUNT_LOGGED_OUT"
+msgstr "ログアウトしました。"
+
+msgid "ACCOUNT_INVALID_RESPONSE"
+msgstr "サーバーからの応答が無効です。"
+
+msgid "ACCOUNT_REGISTERED"
+msgstr "登録しました。ログインしてください。"
+
+msgid "ACCOUNT_LOGGED_IN"
+msgstr "「{username}」でログイン中です。"

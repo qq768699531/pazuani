@@ -9,104 +9,12 @@ var token: String = ""
 var username: String = ""
 var account_id: int = 0
 var action: String = ""
-var web_pending: bool = false
+var requested_username: String = ""
+var pending: bool = false
 
 
 func _ready() -> void:
 	request.request_completed.connect(_on_request_completed)
-
-
-func open_login() -> void:
-	var base: String = Address.configured()
-	if not _valid_base(base):
-		push_error(error_string(ERR_INVALID_PARAMETER))
-		completed.emit("login", 0, "Invalid service URL. Remote services require HTTPS.")
-		return
-	if not OS.has_feature("web"):
-		push_error(error_string(ERR_UNAVAILABLE))
-		completed.emit("login", 0, "Embedded login requires the Web build.")
-		return
-	var source: String = """
-(() => {
-  const url = $URL;
-  const origin = new URL(url).origin;
-  if (!window.isSecureContext || !window.crypto || !window.crypto.getRandomValues) {
-    window.__pazuaniLoginResult = JSON.stringify({type:"pazuani-error"});
-    return;
-  }
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, "0")).join("");
-  const overlay = document.createElement("div");
-  const frame = document.createElement("iframe");
-  overlay.style.cssText = "position:fixed;inset:0;background:#0009;z-index:2147483647;display:flex;align-items:center;justify-content:center";
-  frame.style.cssText = "box-sizing:content-box;border:2px solid white;border-radius:4px;max-width:94vw;max-height:90vh;background:white";
-  const resize = () => {
-    const portrait = innerHeight > innerWidth;
-    const tablet = innerWidth * .75 >= (portrait ? 560 : 880) && innerHeight * .75 >= (portrait ? 880 : 560);
-    frame.style.width = (portrait ? (tablet ? 560 : 280) : (tablet ? 880 : 440)) + "px";
-    frame.style.height = (portrait ? (tablet ? 880 : 440) : (tablet ? 560 : 280)) + "px";
-  };
-  resize();
-  window.addEventListener("resize", resize);
-  frame.title = "Account login";
-  frame.src = url + "/login";
-  overlay.appendChild(frame);
-  document.body.appendChild(overlay);
-  const timer = setTimeout(() => finish({type:"pazuani-error"}), 20000);
-  function finish(data) {
-    clearTimeout(timer);
-    window.removeEventListener("message", listener);
-    window.removeEventListener("resize", resize);
-    overlay.remove();
-    window.__pazuaniLoginResult = JSON.stringify(data);
-  }
-  const listener = event => {
-    if (event.origin !== origin || event.source !== frame.contentWindow || !event.data) return;
-    if (event.data.type === "pazuani-ready") {
-      frame.contentWindow.postMessage({type:"pazuani-init", nonce}, origin);
-      return;
-    }
-    if (event.data.type === "pazuani-ack" && event.data.nonce === nonce) {
-      clearTimeout(timer);
-      return;
-    }
-    if (event.data.nonce !== nonce || !["pazuani-login","pazuani-cancel"].includes(event.data.type)) return;
-    finish(event.data);
-  };
-  window.addEventListener("message", listener);
-})();
-""".replace("$URL", JSON.stringify(base.trim_suffix("/")))
-	JavaScriptBridge.eval(source)
-	web_pending = true
-
-
-func _process(_delta: float) -> void:
-	if not web_pending:
-		return
-	var result: Variant = JavaScriptBridge.eval("(()=>{const r=window.__pazuaniLoginResult;delete window.__pazuaniLoginResult;return r||''})()")
-	if not result is String or result.is_empty():
-		return
-	web_pending = false
-	var data: Variant = JSON.parse_string(result)
-	if data is Dictionary and data.get("type") == "pazuani-cancel":
-		completed.emit("login", 0, "Login cancelled.")
-		return
-	if data is Dictionary and data.get("type") == "pazuani-error":
-		push_error(error_string(ERR_CANT_CONNECT))
-		completed.emit("login", 0, "Login page unavailable or insecure.")
-		return
-	if not data is Dictionary or data.get("type") != "pazuani-login" or not data.get("account") is Dictionary:
-		push_error(error_string(ERR_INVALID_DATA))
-		completed.emit("login", 0, "Invalid response from the login page.")
-		return
-	var account: Dictionary = data["account"]
-	if not account.get("account_id") is float or not account.get("username") is String or not _valid_token(account.get("token")):
-		push_error(error_string(ERR_INVALID_DATA))
-		completed.emit("login", 0, "Invalid response from the login page.")
-		return
-	account_id = int(account["account_id"])
-	username = account["username"]
-	token = account["token"]
-	completed.emit("login", 200, "Logged in: " + username)
 
 
 func _valid_base(base: String) -> bool:
@@ -115,59 +23,96 @@ func _valid_base(base: String) -> bool:
 			(parsed["scheme"] == "https" or parsed["host"].to_lower() in ["localhost", "127.0.0.1", "::1"])
 
 
-func send(next_action: String) -> void:
+func send(next_action: String, account: String = "", password: String = "") -> void:
+	if pending:
+		push_error(error_string(ERR_BUSY))
+		completed.emit(next_action, 0, "ACCOUNT_BUSY")
+		return
+	if next_action not in ["register", "login", "status", "logout"]:
+		push_error(error_string(ERR_INVALID_PARAMETER))
+		completed.emit(next_action, 0, "ACCOUNT_INVALID_ACTION")
+		return
 	var base: String = Address.configured()
 	if not _valid_base(base):
 		push_error(error_string(ERR_INVALID_PARAMETER))
-		completed.emit(next_action, 0, "Invalid service URL. Remote services require HTTPS.")
+		completed.emit(next_action, 0, "ACCOUNT_INVALID_URL")
 		return
-	var headers: PackedStringArray = ["Accept: application/json", "Authorization: Bearer " + token]
+	var headers: PackedStringArray = ["Accept: application/json"]
 	var method: HTTPClient.Method = HTTPClient.METHOD_GET
-	if next_action == "logout":
-		method = HTTPClient.METHOD_DELETE
+	var path: String = "/api/session"
+	var body: String = ""
+	if next_action in ["register", "login"]:
+		var pattern := RegEx.new()
+		pattern.compile("^[A-Za-z0-9_]{3,32}$")
+		if pattern.search(account) == null or password.length() < 8 or password.length() > 128:
+			completed.emit(next_action, 0, "ACCOUNT_INVALID_FORMAT")
+			return
+		path = "/api/accounts" if next_action == "register" else "/api/sessions"
+		method = HTTPClient.METHOD_POST
+		headers.append("Content-Type: application/json")
+		body = JSON.stringify({"username": account, "password": password})
+	else:
+		headers.append("Authorization: Bearer " + token)
+		if next_action == "logout":
+			method = HTTPClient.METHOD_DELETE
 	action = next_action
-	var error: Error = request.request(base.trim_suffix("/") + "/api/session", headers, method)
+	requested_username = account
+	pending = true
+	var error: Error = request.request(base.trim_suffix("/") + path, headers, method, body)
 	if error != OK:
+		pending = false
 		push_error(error_string(error))
-		completed.emit(action, 0, "Could not start the request.")
+		completed.emit(action, 0, "ACCOUNT_REQUEST_ERROR")
 
 
 func _on_request_completed(result: int, status: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	pending = false
 	if result != HTTPRequest.RESULT_SUCCESS:
 		push_error(error_string(ERR_CONNECTION_ERROR))
-		completed.emit(action, 0, "Connection failed. Check the service and network.")
+		completed.emit(action, 0, "ACCOUNT_CONNECTION_ERROR")
 		return
 	if status == 401 and action in ["status", "logout"]:
 		token = ""
 		username = ""
 		account_id = 0
-		completed.emit(action, status, "Session expired. Please log in again.")
+		completed.emit(action, status, "ACCOUNT_SESSION_EXPIRED")
 		return
 	if status not in [200, 201, 204]:
-		var message: String = "Service error (HTTP %d)." % status
+		var message: String = "ACCOUNT_SERVICE_ERROR"
 		if status == 400:
-			message = "Invalid account or password format."
+			message = "ACCOUNT_INVALID_FORMAT"
 		elif status == 401:
-			message = "Incorrect account or password."
+			message = "ACCOUNT_INCORRECT_PASSWORD"
 		elif status == 409:
-			message = "Account already exists."
+			message = "ACCOUNT_EXISTS"
 		completed.emit(action, status, message)
 		return
 	if action == "logout" and status == 204:
 		token = ""
 		username = ""
 		account_id = 0
-		completed.emit(action, status, "Logged out.")
+		completed.emit(action, status, "ACCOUNT_LOGGED_OUT")
 		return
 	var data: Variant = JSON.parse_string(body.get_string_from_utf8())
-	if status != 200 or not data is Dictionary or \
-			not data.get("account_id") is float or not data.get("username") is String or \
-			int(data["account_id"]) != account_id:
+	if not data is Dictionary or not data.get("account_id") is float or \
+			not is_finite(data["account_id"]) or data["account_id"] < 1 or \
+			data["account_id"] > 9007199254740991.0 or data["account_id"] != floor(data["account_id"]) or \
+			not data.get("username") is String or \
+			(action == "register" and (status != 201 or data["username"] != requested_username)) or \
+			(action == "login" and (status != 200 or data["username"] != requested_username or not _valid_token(data.get("token")))) or \
+			(action == "status" and (status != 200 or int(data["account_id"]) != account_id or data["username"] != username)) or \
+			action == "logout":
 		push_error(error_string(ERR_INVALID_DATA))
-		completed.emit(action, 0, "Invalid response from the service.")
+		completed.emit(action, 0, "ACCOUNT_INVALID_RESPONSE")
 		return
-	username = data["username"]
-	completed.emit(action, status, "Logged in: " + username)
+	if action == "register":
+		completed.emit(action, status, "ACCOUNT_REGISTERED")
+		return
+	if action == "login":
+		account_id = int(data["account_id"])
+		username = data["username"]
+		token = data["token"]
+	completed.emit(action, status, "ACCOUNT_LOGGED_IN")
 
 
 func _valid_token(value: Variant) -> bool:

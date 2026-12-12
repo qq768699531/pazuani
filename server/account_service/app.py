@@ -9,7 +9,6 @@ import socket
 import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 import accounts
 from config import game_origins, parse_config
@@ -147,43 +146,25 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_GET(self):
-        if self.path == "/api/login-config":
-            self.respond(200, {"origins": self.server.origins})
-        elif self.path in ("/login", "/login.js", "/login.css"):
-            self.page()
-        elif self.path != "/api/session":
+        if self.path != "/api/session":
             self.respond(404, {"error": "not found"})
         else:
             self.session_request(False)
 
-    def page(self):
-        name, content_type = {
-            "/login": ("login.html", "text/html; charset=utf-8"),
-            "/login.js": ("login.js", "text/javascript; charset=utf-8"),
-            "/login.css": ("login.css", "text/css; charset=utf-8"),
-        }[self.path]
-        body = (Path(__file__).parent / name).read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'self' " + " ".join(self.server.origins))
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(body)
-        self.close_connection = True
-
     def do_OPTIONS(self):
         origin = self.headers.get("Origin")
-        if self.path != "/api/session" or origin not in self.server.origins:
+        methods = {
+            "/api/accounts": "POST",
+            "/api/sessions": "POST",
+            "/api/session": "GET, DELETE",
+        }
+        if self.path not in methods or origin not in self.server.origins:
             self.respond(403, {"error": "origin not allowed"})
             return
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
-        self.send_header("Access-Control-Allow-Methods", "GET, DELETE")
-        self.send_header("Access-Control-Allow-Headers", "Authorization")
+        self.send_header("Access-Control-Allow-Methods", methods[self.path])
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
         self.send_header("Vary", "Origin")
         self.send_header("Content-Length", "0")
         self.end_headers()

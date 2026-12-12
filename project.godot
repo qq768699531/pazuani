@@ -17,6 +17,11 @@ window/size/window_width_override=450
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://content/translations/ja.po")
+locale/fallback="ja"
+
 [network]
 
 service/base_url="http://127.0.0.1:8765"
