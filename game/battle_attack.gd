@@ -1,6 +1,7 @@
 class_name BattleAttack
 extends RefCounted
 
+# 此处计算敌方槽位属性，不代表最终伤害或角色等级上限。
 const MIN_INTEGER: int = ScalarMath.MIN_INTEGER
 const MAX_INTEGER: int = ScalarMath.MAX_INTEGER
 const MAX_EFFECTIVE_LEVEL: int = 9999

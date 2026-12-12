@@ -1,6 +1,7 @@
 class_name AppBootstrap
 extends Node
 
+# 这些入口仅供本地预览，不代表已确认的原版转场。
 const CONTENT_SCENES: Dictionary[StringName, PackedScene] = {
 	&"framework_index": preload("res://content/screens/framework_index.tscn"),
 	&"framework_title": preload("res://content/screens/framework_title.tscn"),

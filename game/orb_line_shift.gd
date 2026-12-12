@@ -1,6 +1,7 @@
 class_name OrbLineShift
 extends RefCounted
 
+# 仅处理数据映射；原版操作、时机和消除流程尚未确认。
 var types: PackedInt32Array = PackedInt32Array()
 var enhanced: PackedByteArray = PackedByteArray()
 

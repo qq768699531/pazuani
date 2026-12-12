@@ -36,6 +36,16 @@ func _run() -> void:
 		_check(reference.boundary.text.contains("未") or reference.boundary.text.contains("不能"), "unknown original behavior stays labelled")
 		_check(reference.canvas.get_node("LoadingText") is TextureRect, "original loading art is integrated")
 		_check(reference.canvas.get_node("Mascot") is TextureRect, "original loading mascot is integrated")
+		var loading: TextureRect = reference.canvas.get_node("LoadingText") as TextureRect
+		var loading_atlas: AtlasTexture = loading.texture as AtlasTexture
+		_check(loading_atlas != null and loading_atlas.atlas == ReferenceInterface.LoadingAtlas \
+			and loading_atlas.region == Rect2(20, 2, 104, 26), "loading atlas region is preserved")
+		var button_style: StyleBoxTexture = reference.retry_button.get_theme_stylebox("normal") as StyleBoxTexture
+		_check(button_style != null, "retry button has a texture style")
+		if button_style != null:
+			var button_atlas: AtlasTexture = button_style.texture as AtlasTexture
+			_check(button_atlas != null and button_atlas.atlas == ReferenceInterface.WindowAtlas \
+				and button_atlas.region == Rect2(252, 417, 248, 88), "retry button atlas region is preserved")
 		_check(reference.error_panel.visible == (reference.category != ReferenceInterface.Category.HOME), "home does not invent a successful initialization")
 		_check(root.gui_get_focus_owner() == reference.catalog, "a newly opened category restores developer navigation focus")
 		var font: Font = reference.get_theme_default_font()
