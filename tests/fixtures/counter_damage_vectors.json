@@ -1,0 +1,6143 @@
+{
+  "scope": "Finite explicit-input counter arithmetic; not full battle behavior.",
+  "vectors": [
+    {
+      "label": "matrix-95-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 95.0,
+        "after_defense": 72.0,
+        "before_defense_bits": 1119748096,
+        "after_defense_bits": 1116733440,
+        "raw_damage": "72",
+        "capped_damage": "72"
+      }
+    },
+    {
+      "label": "matrix-95-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 69.16000366210938,
+        "after_defense": 46.160003662109375,
+        "before_defense_bits": 1116361196,
+        "after_defense_bits": 1111008216,
+        "raw_damage": "46",
+        "capped_damage": "46"
+      }
+    },
+    {
+      "label": "matrix-95-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.20000457763672,
+        "after_defense": -57.20000457763672,
+        "before_defense_bits": 3255356622,
+        "after_defense_bits": 3261385934,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-95-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 15938355.0,
+        "after_defense": 15938332.0,
+        "before_defense_bits": 1265840947,
+        "after_defense_bits": 1265840924,
+        "raw_damage": "15938332",
+        "capped_damage": "15938332"
+      }
+    },
+    {
+      "label": "matrix-95-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11603123.0,
+        "after_defense": 11603100.0,
+        "before_defense_bits": 1261505715,
+        "after_defense_bits": 1261505692,
+        "raw_damage": "11603100",
+        "capped_damage": "11603100"
+      }
+    },
+    {
+      "label": "matrix-95-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5737808.0,
+        "after_defense": -5737831.0,
+        "before_defense_bits": 3400473248,
+        "after_defense_bits": 3400473294,
+        "raw_damage": "-5737831",
+        "capped_damage": "-5737831"
+      }
+    },
+    {
+      "label": "matrix-95-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 130.14999389648438,
+        "after_defense": 107.14999389648438,
+        "before_defense_bits": 1124214374,
+        "after_defense_bits": 1121340620,
+        "raw_damage": "107",
+        "capped_damage": "107"
+      }
+    },
+    {
+      "label": "matrix-95-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 94.74921417236328,
+        "after_defense": 71.74921417236328,
+        "before_defense_bits": 1119715225,
+        "after_defense_bits": 1116700569,
+        "raw_damage": "71",
+        "capped_damage": "71"
+      }
+    },
+    {
+      "label": "matrix-95-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -46.854000091552734,
+        "after_defense": -69.85400390625,
+        "before_defense_bits": 3258673791,
+        "after_defense_bits": 3263935808,
+        "raw_damage": "-69",
+        "capped_damage": "-69"
+      }
+    },
+    {
+      "label": "matrix-95-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 21835546.0,
+        "after_defense": 21835524.0,
+        "before_defense_bits": 1269208973,
+        "after_defense_bits": 1269208962,
+        "raw_damage": "21835524",
+        "capped_damage": "21835524"
+      }
+    },
+    {
+      "label": "matrix-95-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 15896279.0,
+        "after_defense": 15896256.0,
+        "before_defense_bits": 1265798871,
+        "after_defense_bits": 1265798848,
+        "raw_damage": "15896256",
+        "capped_damage": "15896256"
+      }
+    },
+    {
+      "label": "matrix-95-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -7860797.0,
+        "after_defense": -7860820.0,
+        "before_defense_bits": 3404719226,
+        "after_defense_bits": 3404719272,
+        "raw_damage": "-7860820",
+        "capped_damage": "-7860820"
+      }
+    },
+    {
+      "label": "matrix-95-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 130.14999389648438,
+        "after_defense": 107.14999389648438,
+        "before_defense_bits": 1124214374,
+        "after_defense_bits": 1121340620,
+        "raw_damage": "107",
+        "capped_damage": "107"
+      }
+    },
+    {
+      "label": "matrix-95-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 94.74921417236328,
+        "after_defense": 71.74921417236328,
+        "before_defense_bits": 1119715225,
+        "after_defense_bits": 1116700569,
+        "raw_damage": "71",
+        "capped_damage": "71"
+      }
+    },
+    {
+      "label": "matrix-95-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -46.854000091552734,
+        "after_defense": -69.85400390625,
+        "before_defense_bits": 3258673791,
+        "after_defense_bits": 3263935808,
+        "raw_damage": "-69",
+        "capped_damage": "-69"
+      }
+    },
+    {
+      "label": "matrix-95-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 21835546.0,
+        "after_defense": 21835524.0,
+        "before_defense_bits": 1269208973,
+        "after_defense_bits": 1269208962,
+        "raw_damage": "21835524",
+        "capped_damage": "21835524"
+      }
+    },
+    {
+      "label": "matrix-95-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 15896279.0,
+        "after_defense": 15896256.0,
+        "before_defense_bits": 1265798871,
+        "after_defense_bits": 1265798848,
+        "raw_damage": "15896256",
+        "capped_damage": "15896256"
+      }
+    },
+    {
+      "label": "matrix-95-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -7860797.0,
+        "after_defense": -7860820.0,
+        "before_defense_bits": 3404719226,
+        "after_defense_bits": 3404719272,
+        "raw_damage": "-7860820",
+        "capped_damage": "-7860820"
+      }
+    },
+    {
+      "label": "matrix-95-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 95.0,
+        "after_defense": 72.0,
+        "before_defense_bits": 1119748096,
+        "after_defense_bits": 1116733440,
+        "raw_damage": "72",
+        "capped_damage": "72"
+      }
+    },
+    {
+      "label": "matrix-95-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 69.16000366210938,
+        "after_defense": 46.160003662109375,
+        "before_defense_bits": 1116361196,
+        "after_defense_bits": 1111008216,
+        "raw_damage": "46",
+        "capped_damage": "46"
+      }
+    },
+    {
+      "label": "matrix-95-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.20000457763672,
+        "after_defense": -57.20000457763672,
+        "before_defense_bits": 3255356622,
+        "after_defense_bits": 3261385934,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-95-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 15938355.0,
+        "after_defense": 15938332.0,
+        "before_defense_bits": 1265840947,
+        "after_defense_bits": 1265840924,
+        "raw_damage": "15938332",
+        "capped_damage": "15938332"
+      }
+    },
+    {
+      "label": "matrix-95-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11603123.0,
+        "after_defense": 11603100.0,
+        "before_defense_bits": 1261505715,
+        "after_defense_bits": 1261505692,
+        "raw_damage": "11603100",
+        "capped_damage": "11603100"
+      }
+    },
+    {
+      "label": "matrix-95-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 95,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5737808.0,
+        "after_defense": -5737831.0,
+        "before_defense_bits": 3400473248,
+        "after_defense_bits": 3400473294,
+        "raw_damage": "-5737831",
+        "capped_damage": "-5737831"
+      }
+    },
+    {
+      "label": "matrix-96-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 96.0,
+        "after_defense": 73.0,
+        "before_defense_bits": 1119879168,
+        "after_defense_bits": 1116864512,
+        "raw_damage": "73",
+        "capped_damage": "73"
+      }
+    },
+    {
+      "label": "matrix-96-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 69.88800048828125,
+        "after_defense": 46.88800048828125,
+        "before_defense_bits": 1116456616,
+        "after_defense_bits": 1111199056,
+        "raw_damage": "46",
+        "capped_damage": "46"
+      }
+    },
+    {
+      "label": "matrix-96-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.560001373291016,
+        "after_defense": -57.560001373291016,
+        "before_defense_bits": 3255450993,
+        "after_defense_bits": 3261480305,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-96-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16106127.0,
+        "after_defense": 16106104.0,
+        "before_defense_bits": 1266008719,
+        "after_defense_bits": 1266008696,
+        "raw_damage": "16106104",
+        "capped_damage": "16106104"
+      }
+    },
+    {
+      "label": "matrix-96-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11725262.0,
+        "after_defense": 11725239.0,
+        "before_defense_bits": 1261627854,
+        "after_defense_bits": 1261627831,
+        "raw_damage": "11725239",
+        "capped_damage": "11725239"
+      }
+    },
+    {
+      "label": "matrix-96-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5798206.5,
+        "after_defense": -5798229.5,
+        "before_defense_bits": 3400594045,
+        "after_defense_bits": 3400594091,
+        "raw_damage": "-5798229",
+        "capped_damage": "-5798229"
+      }
+    },
+    {
+      "label": "matrix-96-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 131.52000427246094,
+        "after_defense": 108.52000427246094,
+        "before_defense_bits": 1124304159,
+        "after_defense_bits": 1121520190,
+        "raw_damage": "108",
+        "capped_damage": "108"
+      }
+    },
+    {
+      "label": "matrix-96-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 95.74656677246094,
+        "after_defense": 72.74656677246094,
+        "before_defense_bits": 1119845950,
+        "after_defense_bits": 1116831294,
+        "raw_damage": "72",
+        "capped_damage": "72"
+      }
+    },
+    {
+      "label": "matrix-96-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -47.34720230102539,
+        "after_defense": -70.34719848632812,
+        "before_defense_bits": 3258803081,
+        "after_defense_bits": 3264000452,
+        "raw_damage": "-70",
+        "capped_damage": "-70"
+      }
+    },
+    {
+      "label": "matrix-96-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22065394.0,
+        "after_defense": 22065372.0,
+        "before_defense_bits": 1269323897,
+        "after_defense_bits": 1269323886,
+        "raw_damage": "22065372",
+        "capped_damage": "22065372"
+      }
+    },
+    {
+      "label": "matrix-96-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16063608.0,
+        "after_defense": 16063585.0,
+        "before_defense_bits": 1265966200,
+        "after_defense_bits": 1265966177,
+        "raw_damage": "16063585",
+        "capped_damage": "16063585"
+      }
+    },
+    {
+      "label": "matrix-96-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -7943542.5,
+        "after_defense": -7943565.5,
+        "before_defense_bits": 3404884717,
+        "after_defense_bits": 3404884763,
+        "raw_damage": "-7943565",
+        "capped_damage": "-7943565"
+      }
+    },
+    {
+      "label": "matrix-96-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 131.52000427246094,
+        "after_defense": 108.52000427246094,
+        "before_defense_bits": 1124304159,
+        "after_defense_bits": 1121520190,
+        "raw_damage": "108",
+        "capped_damage": "108"
+      }
+    },
+    {
+      "label": "matrix-96-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 95.74656677246094,
+        "after_defense": 72.74656677246094,
+        "before_defense_bits": 1119845950,
+        "after_defense_bits": 1116831294,
+        "raw_damage": "72",
+        "capped_damage": "72"
+      }
+    },
+    {
+      "label": "matrix-96-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -47.34720230102539,
+        "after_defense": -70.34719848632812,
+        "before_defense_bits": 3258803081,
+        "after_defense_bits": 3264000452,
+        "raw_damage": "-70",
+        "capped_damage": "-70"
+      }
+    },
+    {
+      "label": "matrix-96-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22065394.0,
+        "after_defense": 22065372.0,
+        "before_defense_bits": 1269323897,
+        "after_defense_bits": 1269323886,
+        "raw_damage": "22065372",
+        "capped_damage": "22065372"
+      }
+    },
+    {
+      "label": "matrix-96-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16063608.0,
+        "after_defense": 16063585.0,
+        "before_defense_bits": 1265966200,
+        "after_defense_bits": 1265966177,
+        "raw_damage": "16063585",
+        "capped_damage": "16063585"
+      }
+    },
+    {
+      "label": "matrix-96-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -7943542.5,
+        "after_defense": -7943565.5,
+        "before_defense_bits": 3404884717,
+        "after_defense_bits": 3404884763,
+        "raw_damage": "-7943565",
+        "capped_damage": "-7943565"
+      }
+    },
+    {
+      "label": "matrix-96-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 96.0,
+        "after_defense": 73.0,
+        "before_defense_bits": 1119879168,
+        "after_defense_bits": 1116864512,
+        "raw_damage": "73",
+        "capped_damage": "73"
+      }
+    },
+    {
+      "label": "matrix-96-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 69.88800048828125,
+        "after_defense": 46.88800048828125,
+        "before_defense_bits": 1116456616,
+        "after_defense_bits": 1111199056,
+        "raw_damage": "46",
+        "capped_damage": "46"
+      }
+    },
+    {
+      "label": "matrix-96-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.560001373291016,
+        "after_defense": -57.560001373291016,
+        "before_defense_bits": 3255450993,
+        "after_defense_bits": 3261480305,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-96-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16106127.0,
+        "after_defense": 16106104.0,
+        "before_defense_bits": 1266008719,
+        "after_defense_bits": 1266008696,
+        "raw_damage": "16106104",
+        "capped_damage": "16106104"
+      }
+    },
+    {
+      "label": "matrix-96-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11725262.0,
+        "after_defense": 11725239.0,
+        "before_defense_bits": 1261627854,
+        "after_defense_bits": 1261627831,
+        "raw_damage": "11725239",
+        "capped_damage": "11725239"
+      }
+    },
+    {
+      "label": "matrix-96-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 96,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5798206.5,
+        "after_defense": -5798229.5,
+        "before_defense_bits": 3400594045,
+        "after_defense_bits": 3400594091,
+        "raw_damage": "-5798229",
+        "capped_damage": "-5798229"
+      }
+    },
+    {
+      "label": "matrix-97-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.0,
+        "after_defense": 74.0,
+        "before_defense_bits": 1120010240,
+        "after_defense_bits": 1116995584,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-97-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 70.61600494384766,
+        "after_defense": 47.616004943847656,
+        "before_defense_bits": 1116552037,
+        "after_defense_bits": 1111389898,
+        "raw_damage": "47",
+        "capped_damage": "47"
+      }
+    },
+    {
+      "label": "matrix-97-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.92000198364258,
+        "after_defense": -57.92000198364258,
+        "before_defense_bits": 3255545365,
+        "after_defense_bits": 3261574677,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-97-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16273899.0,
+        "after_defense": 16273876.0,
+        "before_defense_bits": 1266176491,
+        "after_defense_bits": 1266176468,
+        "raw_damage": "16273876",
+        "capped_damage": "16273876"
+      }
+    },
+    {
+      "label": "matrix-97-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11847399.0,
+        "after_defense": 11847376.0,
+        "before_defense_bits": 1261749991,
+        "after_defense_bits": 1261749968,
+        "raw_damage": "11847376",
+        "capped_damage": "11847376"
+      }
+    },
+    {
+      "label": "matrix-97-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5858604.0,
+        "after_defense": -5858627.0,
+        "before_defense_bits": 3400714840,
+        "after_defense_bits": 3400714886,
+        "raw_damage": "-5858627",
+        "capped_damage": "-5858627"
+      }
+    },
+    {
+      "label": "matrix-97-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 132.88999938964844,
+        "after_defense": 109.88999938964844,
+        "before_defense_bits": 1124393943,
+        "after_defense_bits": 1121699758,
+        "raw_damage": "109",
+        "capped_damage": "109"
+      }
+    },
+    {
+      "label": "matrix-97-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 96.74393463134766,
+        "after_defense": 73.74393463134766,
+        "before_defense_bits": 1119976677,
+        "after_defense_bits": 1116962021,
+        "raw_damage": "73",
+        "capped_damage": "73"
+      }
+    },
+    {
+      "label": "matrix-97-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -47.84040069580078,
+        "after_defense": -70.84040069580078,
+        "before_defense_bits": 3258932370,
+        "after_defense_bits": 3264065097,
+        "raw_damage": "-70",
+        "capped_damage": "-70"
+      }
+    },
+    {
+      "label": "matrix-97-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22295242.0,
+        "after_defense": 22295220.0,
+        "before_defense_bits": 1269438821,
+        "after_defense_bits": 1269438810,
+        "raw_damage": "22295220",
+        "capped_damage": "22295220"
+      }
+    },
+    {
+      "label": "matrix-97-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16230936.0,
+        "after_defense": 16230913.0,
+        "before_defense_bits": 1266133528,
+        "after_defense_bits": 1266133505,
+        "raw_damage": "16230913",
+        "capped_damage": "16230913"
+      }
+    },
+    {
+      "label": "matrix-97-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8026288.0,
+        "after_defense": -8026311.0,
+        "before_defense_bits": 3405050208,
+        "after_defense_bits": 3405050254,
+        "raw_damage": "-8026311",
+        "capped_damage": "-8026311"
+      }
+    },
+    {
+      "label": "matrix-97-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 132.88999938964844,
+        "after_defense": 109.88999938964844,
+        "before_defense_bits": 1124393943,
+        "after_defense_bits": 1121699758,
+        "raw_damage": "109",
+        "capped_damage": "109"
+      }
+    },
+    {
+      "label": "matrix-97-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 96.74393463134766,
+        "after_defense": 73.74393463134766,
+        "before_defense_bits": 1119976677,
+        "after_defense_bits": 1116962021,
+        "raw_damage": "73",
+        "capped_damage": "73"
+      }
+    },
+    {
+      "label": "matrix-97-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -47.84040069580078,
+        "after_defense": -70.84040069580078,
+        "before_defense_bits": 3258932370,
+        "after_defense_bits": 3264065097,
+        "raw_damage": "-70",
+        "capped_damage": "-70"
+      }
+    },
+    {
+      "label": "matrix-97-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22295242.0,
+        "after_defense": 22295220.0,
+        "before_defense_bits": 1269438821,
+        "after_defense_bits": 1269438810,
+        "raw_damage": "22295220",
+        "capped_damage": "22295220"
+      }
+    },
+    {
+      "label": "matrix-97-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16230936.0,
+        "after_defense": 16230913.0,
+        "before_defense_bits": 1266133528,
+        "after_defense_bits": 1266133505,
+        "raw_damage": "16230913",
+        "capped_damage": "16230913"
+      }
+    },
+    {
+      "label": "matrix-97-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8026288.0,
+        "after_defense": -8026311.0,
+        "before_defense_bits": 3405050208,
+        "after_defense_bits": 3405050254,
+        "raw_damage": "-8026311",
+        "capped_damage": "-8026311"
+      }
+    },
+    {
+      "label": "matrix-97-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.0,
+        "after_defense": 74.0,
+        "before_defense_bits": 1120010240,
+        "after_defense_bits": 1116995584,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-97-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 70.61600494384766,
+        "after_defense": 47.616004943847656,
+        "before_defense_bits": 1116552037,
+        "after_defense_bits": 1111389898,
+        "raw_damage": "47",
+        "capped_damage": "47"
+      }
+    },
+    {
+      "label": "matrix-97-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -34.92000198364258,
+        "after_defense": -57.92000198364258,
+        "before_defense_bits": 3255545365,
+        "after_defense_bits": 3261574677,
+        "raw_damage": "-57",
+        "capped_damage": "-57"
+      }
+    },
+    {
+      "label": "matrix-97-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16273899.0,
+        "after_defense": 16273876.0,
+        "before_defense_bits": 1266176491,
+        "after_defense_bits": 1266176468,
+        "raw_damage": "16273876",
+        "capped_damage": "16273876"
+      }
+    },
+    {
+      "label": "matrix-97-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11847399.0,
+        "after_defense": 11847376.0,
+        "before_defense_bits": 1261749991,
+        "after_defense_bits": 1261749968,
+        "raw_damage": "11847376",
+        "capped_damage": "11847376"
+      }
+    },
+    {
+      "label": "matrix-97-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 97,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5858604.0,
+        "after_defense": -5858627.0,
+        "before_defense_bits": 3400714840,
+        "after_defense_bits": 3400714886,
+        "raw_damage": "-5858627",
+        "capped_damage": "-5858627"
+      }
+    },
+    {
+      "label": "matrix-98-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.99999237060547,
+        "after_defense": 74.99999237060547,
+        "before_defense_bits": 1120141311,
+        "after_defense_bits": 1117126655,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-98-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 71.343994140625,
+        "after_defense": 48.343994140625,
+        "before_defense_bits": 1116647456,
+        "after_defense_bits": 1111580736,
+        "raw_damage": "48",
+        "capped_damage": "48"
+      }
+    },
+    {
+      "label": "matrix-98-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -35.28000259399414,
+        "after_defense": -58.28000259399414,
+        "before_defense_bits": 3255639737,
+        "after_defense_bits": 3261669049,
+        "raw_damage": "-58",
+        "capped_damage": "-58"
+      }
+    },
+    {
+      "label": "matrix-98-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16441671.0,
+        "after_defense": 16441648.0,
+        "before_defense_bits": 1266344263,
+        "after_defense_bits": 1266344240,
+        "raw_damage": "16441648",
+        "capped_damage": "16441648"
+      }
+    },
+    {
+      "label": "matrix-98-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11969538.0,
+        "after_defense": 11969515.0,
+        "before_defense_bits": 1261872130,
+        "after_defense_bits": 1261872107,
+        "raw_damage": "11969515",
+        "capped_damage": "11969515"
+      }
+    },
+    {
+      "label": "matrix-98-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5919002.0,
+        "after_defense": -5919025.0,
+        "before_defense_bits": 3400835636,
+        "after_defense_bits": 3400835682,
+        "raw_damage": "-5919025",
+        "capped_damage": "-5919025"
+      }
+    },
+    {
+      "label": "matrix-98-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 134.25999450683594,
+        "after_defense": 111.25999450683594,
+        "before_defense_bits": 1124483727,
+        "after_defense_bits": 1121879326,
+        "raw_damage": "111",
+        "capped_damage": "111"
+      }
+    },
+    {
+      "label": "matrix-98-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.74127960205078,
+        "after_defense": 74.74127960205078,
+        "before_defense_bits": 1120107401,
+        "after_defense_bits": 1117092745,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-98-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -48.33360290527344,
+        "after_defense": -71.33360290527344,
+        "before_defense_bits": 3259061660,
+        "after_defense_bits": 3264129742,
+        "raw_damage": "-71",
+        "capped_damage": "-71"
+      }
+    },
+    {
+      "label": "matrix-98-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22525090.0,
+        "after_defense": 22525068.0,
+        "before_defense_bits": 1269553745,
+        "after_defense_bits": 1269553734,
+        "raw_damage": "22525068",
+        "capped_damage": "22525068"
+      }
+    },
+    {
+      "label": "matrix-98-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16398267.0,
+        "after_defense": 16398244.0,
+        "before_defense_bits": 1266300859,
+        "after_defense_bits": 1266300836,
+        "raw_damage": "16398244",
+        "capped_damage": "16398244"
+      }
+    },
+    {
+      "label": "matrix-98-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8109033.5,
+        "after_defense": -8109056.5,
+        "before_defense_bits": 3405215699,
+        "after_defense_bits": 3405215745,
+        "raw_damage": "-8109056",
+        "capped_damage": "-8109056"
+      }
+    },
+    {
+      "label": "matrix-98-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 134.25999450683594,
+        "after_defense": 111.25999450683594,
+        "before_defense_bits": 1124483727,
+        "after_defense_bits": 1121879326,
+        "raw_damage": "111",
+        "capped_damage": "111"
+      }
+    },
+    {
+      "label": "matrix-98-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.74127960205078,
+        "after_defense": 74.74127960205078,
+        "before_defense_bits": 1120107401,
+        "after_defense_bits": 1117092745,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-98-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -48.33360290527344,
+        "after_defense": -71.33360290527344,
+        "before_defense_bits": 3259061660,
+        "after_defense_bits": 3264129742,
+        "raw_damage": "-71",
+        "capped_damage": "-71"
+      }
+    },
+    {
+      "label": "matrix-98-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22525090.0,
+        "after_defense": 22525068.0,
+        "before_defense_bits": 1269553745,
+        "after_defense_bits": 1269553734,
+        "raw_damage": "22525068",
+        "capped_damage": "22525068"
+      }
+    },
+    {
+      "label": "matrix-98-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16398267.0,
+        "after_defense": 16398244.0,
+        "before_defense_bits": 1266300859,
+        "after_defense_bits": 1266300836,
+        "raw_damage": "16398244",
+        "capped_damage": "16398244"
+      }
+    },
+    {
+      "label": "matrix-98-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8109033.5,
+        "after_defense": -8109056.5,
+        "before_defense_bits": 3405215699,
+        "after_defense_bits": 3405215745,
+        "raw_damage": "-8109056",
+        "capped_damage": "-8109056"
+      }
+    },
+    {
+      "label": "matrix-98-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 97.99999237060547,
+        "after_defense": 74.99999237060547,
+        "before_defense_bits": 1120141311,
+        "after_defense_bits": 1117126655,
+        "raw_damage": "74",
+        "capped_damage": "74"
+      }
+    },
+    {
+      "label": "matrix-98-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 71.343994140625,
+        "after_defense": 48.343994140625,
+        "before_defense_bits": 1116647456,
+        "after_defense_bits": 1111580736,
+        "raw_damage": "48",
+        "capped_damage": "48"
+      }
+    },
+    {
+      "label": "matrix-98-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -35.28000259399414,
+        "after_defense": -58.28000259399414,
+        "before_defense_bits": 3255639737,
+        "after_defense_bits": 3261669049,
+        "raw_damage": "-58",
+        "capped_damage": "-58"
+      }
+    },
+    {
+      "label": "matrix-98-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16441671.0,
+        "after_defense": 16441648.0,
+        "before_defense_bits": 1266344263,
+        "after_defense_bits": 1266344240,
+        "raw_damage": "16441648",
+        "capped_damage": "16441648"
+      }
+    },
+    {
+      "label": "matrix-98-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 11969538.0,
+        "after_defense": 11969515.0,
+        "before_defense_bits": 1261872130,
+        "after_defense_bits": 1261872107,
+        "raw_damage": "11969515",
+        "capped_damage": "11969515"
+      }
+    },
+    {
+      "label": "matrix-98-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 98,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5919002.0,
+        "after_defense": -5919025.0,
+        "before_defense_bits": 3400835636,
+        "after_defense_bits": 3400835682,
+        "raw_damage": "-5919025",
+        "capped_damage": "-5919025"
+      }
+    },
+    {
+      "label": "matrix-99-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 98.99999237060547,
+        "after_defense": 75.99999237060547,
+        "before_defense_bits": 1120272383,
+        "after_defense_bits": 1117257727,
+        "raw_damage": "75",
+        "capped_damage": "75"
+      }
+    },
+    {
+      "label": "matrix-99-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 72.0719985961914,
+        "after_defense": 49.071998596191406,
+        "before_defense_bits": 1116742877,
+        "after_defense_bits": 1111771578,
+        "raw_damage": "49",
+        "capped_damage": "49"
+      }
+    },
+    {
+      "label": "matrix-99-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -35.63999938964844,
+        "after_defense": -58.63999938964844,
+        "before_defense_bits": 3255734108,
+        "after_defense_bits": 3261763420,
+        "raw_damage": "-58",
+        "capped_damage": "-58"
+      }
+    },
+    {
+      "label": "matrix-99-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16609443.0,
+        "after_defense": 16609420.0,
+        "before_defense_bits": 1266512035,
+        "after_defense_bits": 1266512012,
+        "raw_damage": "16609420",
+        "capped_damage": "16609420"
+      }
+    },
+    {
+      "label": "matrix-99-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12091675.0,
+        "after_defense": 12091652.0,
+        "before_defense_bits": 1261994267,
+        "after_defense_bits": 1261994244,
+        "raw_damage": "12091652",
+        "capped_damage": "12091652"
+      }
+    },
+    {
+      "label": "matrix-99-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5979400.0,
+        "after_defense": -5979423.0,
+        "before_defense_bits": 3400956432,
+        "after_defense_bits": 3400956478,
+        "raw_damage": "-5979423",
+        "capped_damage": "-5979423"
+      }
+    },
+    {
+      "label": "matrix-99-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 135.62998962402344,
+        "after_defense": 112.62998962402344,
+        "before_defense_bits": 1124573511,
+        "after_defense_bits": 1122058894,
+        "raw_damage": "112",
+        "capped_damage": "112"
+      }
+    },
+    {
+      "label": "matrix-99-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 98.73863983154297,
+        "after_defense": 75.73863983154297,
+        "before_defense_bits": 1120238127,
+        "after_defense_bits": 1117223471,
+        "raw_damage": "75",
+        "capped_damage": "75"
+      }
+    },
+    {
+      "label": "matrix-99-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -48.82680130004883,
+        "after_defense": -71.82679748535156,
+        "before_defense_bits": 3259190949,
+        "after_defense_bits": 3264194386,
+        "raw_damage": "-71",
+        "capped_damage": "-71"
+      }
+    },
+    {
+      "label": "matrix-99-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22754936.0,
+        "after_defense": 22754912.0,
+        "before_defense_bits": 1269668668,
+        "after_defense_bits": 1269668656,
+        "raw_damage": "22754912",
+        "capped_damage": "22754912"
+      }
+    },
+    {
+      "label": "matrix-99-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16565595.0,
+        "after_defense": 16565572.0,
+        "before_defense_bits": 1266468187,
+        "after_defense_bits": 1266468164,
+        "raw_damage": "16565572",
+        "capped_damage": "16565572"
+      }
+    },
+    {
+      "label": "matrix-99-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8191777.5,
+        "after_defense": -8191800.5,
+        "before_defense_bits": 3405381187,
+        "after_defense_bits": 3405381233,
+        "raw_damage": "-8191800",
+        "capped_damage": "-8191800"
+      }
+    },
+    {
+      "label": "matrix-99-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 135.62998962402344,
+        "after_defense": 112.62998962402344,
+        "before_defense_bits": 1124573511,
+        "after_defense_bits": 1122058894,
+        "raw_damage": "112",
+        "capped_damage": "112"
+      }
+    },
+    {
+      "label": "matrix-99-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 98.73863983154297,
+        "after_defense": 75.73863983154297,
+        "before_defense_bits": 1120238127,
+        "after_defense_bits": 1117223471,
+        "raw_damage": "75",
+        "capped_damage": "75"
+      }
+    },
+    {
+      "label": "matrix-99-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -48.82680130004883,
+        "after_defense": -71.82679748535156,
+        "before_defense_bits": 3259190949,
+        "after_defense_bits": 3264194386,
+        "raw_damage": "-71",
+        "capped_damage": "-71"
+      }
+    },
+    {
+      "label": "matrix-99-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22754936.0,
+        "after_defense": 22754912.0,
+        "before_defense_bits": 1269668668,
+        "after_defense_bits": 1269668656,
+        "raw_damage": "22754912",
+        "capped_damage": "22754912"
+      }
+    },
+    {
+      "label": "matrix-99-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16565595.0,
+        "after_defense": 16565572.0,
+        "before_defense_bits": 1266468187,
+        "after_defense_bits": 1266468164,
+        "raw_damage": "16565572",
+        "capped_damage": "16565572"
+      }
+    },
+    {
+      "label": "matrix-99-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8191777.5,
+        "after_defense": -8191800.5,
+        "before_defense_bits": 3405381187,
+        "after_defense_bits": 3405381233,
+        "raw_damage": "-8191800",
+        "capped_damage": "-8191800"
+      }
+    },
+    {
+      "label": "matrix-99-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 98.99999237060547,
+        "after_defense": 75.99999237060547,
+        "before_defense_bits": 1120272383,
+        "after_defense_bits": 1117257727,
+        "raw_damage": "75",
+        "capped_damage": "75"
+      }
+    },
+    {
+      "label": "matrix-99-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 72.0719985961914,
+        "after_defense": 49.071998596191406,
+        "before_defense_bits": 1116742877,
+        "after_defense_bits": 1111771578,
+        "raw_damage": "49",
+        "capped_damage": "49"
+      }
+    },
+    {
+      "label": "matrix-99-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -35.63999938964844,
+        "after_defense": -58.63999938964844,
+        "before_defense_bits": 3255734108,
+        "after_defense_bits": 3261763420,
+        "raw_damage": "-58",
+        "capped_damage": "-58"
+      }
+    },
+    {
+      "label": "matrix-99-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16609443.0,
+        "after_defense": 16609420.0,
+        "before_defense_bits": 1266512035,
+        "after_defense_bits": 1266512012,
+        "raw_damage": "16609420",
+        "capped_damage": "16609420"
+      }
+    },
+    {
+      "label": "matrix-99-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12091675.0,
+        "after_defense": 12091652.0,
+        "before_defense_bits": 1261994267,
+        "after_defense_bits": 1261994244,
+        "raw_damage": "12091652",
+        "capped_damage": "12091652"
+      }
+    },
+    {
+      "label": "matrix-99-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 99,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -5979400.0,
+        "after_defense": -5979423.0,
+        "before_defense_bits": 3400956432,
+        "after_defense_bits": 3400956478,
+        "raw_damage": "-5979423",
+        "capped_damage": "-5979423"
+      }
+    },
+    {
+      "label": "matrix-100-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 100.0,
+        "after_defense": 77.0,
+        "before_defense_bits": 1120403456,
+        "after_defense_bits": 1117388800,
+        "raw_damage": "77",
+        "capped_damage": "77"
+      }
+    },
+    {
+      "label": "matrix-100-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 72.80001068115234,
+        "after_defense": 49.800010681152344,
+        "before_defense_bits": 1116838299,
+        "after_defense_bits": 1111962422,
+        "raw_damage": "49",
+        "capped_damage": "49"
+      }
+    },
+    {
+      "label": "matrix-100-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.000003814697266,
+        "after_defense": -59.000003814697266,
+        "before_defense_bits": 3255828481,
+        "after_defense_bits": 3261857793,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-100-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16777216.0,
+        "after_defense": 16777193.0,
+        "before_defense_bits": 1266679808,
+        "after_defense_bits": 1266679785,
+        "raw_damage": "16777193",
+        "capped_damage": "16777193"
+      }
+    },
+    {
+      "label": "matrix-100-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12213815.0,
+        "after_defense": 12213792.0,
+        "before_defense_bits": 1262116407,
+        "after_defense_bits": 1262116384,
+        "raw_damage": "12213792",
+        "capped_damage": "12213792"
+      }
+    },
+    {
+      "label": "matrix-100-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6039798.0,
+        "after_defense": -6039821.0,
+        "before_defense_bits": 3401077228,
+        "after_defense_bits": 3401077274,
+        "raw_damage": "-6039821",
+        "capped_damage": "-6039821"
+      }
+    },
+    {
+      "label": "matrix-100-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 137.0,
+        "after_defense": 114.0,
+        "before_defense_bits": 1124663296,
+        "after_defense_bits": 1122238464,
+        "raw_damage": "114",
+        "capped_damage": "114"
+      }
+    },
+    {
+      "label": "matrix-100-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 99.73601531982422,
+        "after_defense": 76.73601531982422,
+        "before_defense_bits": 1120368855,
+        "after_defense_bits": 1117354199,
+        "raw_damage": "76",
+        "capped_damage": "76"
+      }
+    },
+    {
+      "label": "matrix-100-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -49.320003509521484,
+        "after_defense": -72.32000732421875,
+        "before_defense_bits": 3259320239,
+        "after_defense_bits": 3264259032,
+        "raw_damage": "-72",
+        "capped_damage": "-72"
+      }
+    },
+    {
+      "label": "matrix-100-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22984786.0,
+        "after_defense": 22984764.0,
+        "before_defense_bits": 1269783593,
+        "after_defense_bits": 1269783582,
+        "raw_damage": "22984764",
+        "capped_damage": "22984764"
+      }
+    },
+    {
+      "label": "matrix-100-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16732925.0,
+        "after_defense": 16732902.0,
+        "before_defense_bits": 1266635517,
+        "after_defense_bits": 1266635494,
+        "raw_damage": "16732902",
+        "capped_damage": "16732902"
+      }
+    },
+    {
+      "label": "matrix-100-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8274523.5,
+        "after_defense": -8274546.5,
+        "before_defense_bits": 3405546679,
+        "after_defense_bits": 3405546725,
+        "raw_damage": "-8274546",
+        "capped_damage": "-8274546"
+      }
+    },
+    {
+      "label": "matrix-100-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 137.0,
+        "after_defense": 114.0,
+        "before_defense_bits": 1124663296,
+        "after_defense_bits": 1122238464,
+        "raw_damage": "114",
+        "capped_damage": "114"
+      }
+    },
+    {
+      "label": "matrix-100-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 99.73601531982422,
+        "after_defense": 76.73601531982422,
+        "before_defense_bits": 1120368855,
+        "after_defense_bits": 1117354199,
+        "raw_damage": "76",
+        "capped_damage": "76"
+      }
+    },
+    {
+      "label": "matrix-100-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -49.320003509521484,
+        "after_defense": -72.32000732421875,
+        "before_defense_bits": 3259320239,
+        "after_defense_bits": 3264259032,
+        "raw_damage": "-72",
+        "capped_damage": "-72"
+      }
+    },
+    {
+      "label": "matrix-100-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 22984786.0,
+        "after_defense": 22984764.0,
+        "before_defense_bits": 1269783593,
+        "after_defense_bits": 1269783582,
+        "raw_damage": "22984764",
+        "capped_damage": "22984764"
+      }
+    },
+    {
+      "label": "matrix-100-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16732925.0,
+        "after_defense": 16732902.0,
+        "before_defense_bits": 1266635517,
+        "after_defense_bits": 1266635494,
+        "raw_damage": "16732902",
+        "capped_damage": "16732902"
+      }
+    },
+    {
+      "label": "matrix-100-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8274523.5,
+        "after_defense": -8274546.5,
+        "before_defense_bits": 3405546679,
+        "after_defense_bits": 3405546725,
+        "raw_damage": "-8274546",
+        "capped_damage": "-8274546"
+      }
+    },
+    {
+      "label": "matrix-100-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 100.0,
+        "after_defense": 77.0,
+        "before_defense_bits": 1120403456,
+        "after_defense_bits": 1117388800,
+        "raw_damage": "77",
+        "capped_damage": "77"
+      }
+    },
+    {
+      "label": "matrix-100-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 72.80001068115234,
+        "after_defense": 49.800010681152344,
+        "before_defense_bits": 1116838299,
+        "after_defense_bits": 1111962422,
+        "raw_damage": "49",
+        "capped_damage": "49"
+      }
+    },
+    {
+      "label": "matrix-100-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.000003814697266,
+        "after_defense": -59.000003814697266,
+        "before_defense_bits": 3255828481,
+        "after_defense_bits": 3261857793,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-100-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16777216.0,
+        "after_defense": 16777193.0,
+        "before_defense_bits": 1266679808,
+        "after_defense_bits": 1266679785,
+        "raw_damage": "16777193",
+        "capped_damage": "16777193"
+      }
+    },
+    {
+      "label": "matrix-100-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12213815.0,
+        "after_defense": 12213792.0,
+        "before_defense_bits": 1262116407,
+        "after_defense_bits": 1262116384,
+        "raw_damage": "12213792",
+        "capped_damage": "12213792"
+      }
+    },
+    {
+      "label": "matrix-100-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 100,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6039798.0,
+        "after_defense": -6039821.0,
+        "before_defense_bits": 3401077228,
+        "after_defense_bits": 3401077274,
+        "raw_damage": "-6039821",
+        "capped_damage": "-6039821"
+      }
+    },
+    {
+      "label": "matrix-101-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 101.0,
+        "after_defense": 78.0,
+        "before_defense_bits": 1120534528,
+        "after_defense_bits": 1117519872,
+        "raw_damage": "78",
+        "capped_damage": "78"
+      }
+    },
+    {
+      "label": "matrix-101-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 73.52800750732422,
+        "after_defense": 50.52800750732422,
+        "before_defense_bits": 1116933719,
+        "after_defense_bits": 1112153262,
+        "raw_damage": "50",
+        "capped_damage": "50"
+      }
+    },
+    {
+      "label": "matrix-101-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.36000442504883,
+        "after_defense": -59.36000442504883,
+        "before_defense_bits": 3255922853,
+        "after_defense_bits": 3261952165,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-101-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16944988.0,
+        "after_defense": 16944964.0,
+        "before_defense_bits": 1266763694,
+        "after_defense_bits": 1266763682,
+        "raw_damage": "16944964",
+        "capped_damage": "16944964"
+      }
+    },
+    {
+      "label": "matrix-101-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12335952.0,
+        "after_defense": 12335929.0,
+        "before_defense_bits": 1262238544,
+        "after_defense_bits": 1262238521,
+        "raw_damage": "12335929",
+        "capped_damage": "12335929"
+      }
+    },
+    {
+      "label": "matrix-101-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6100196.0,
+        "after_defense": -6100219.0,
+        "before_defense_bits": 3401198024,
+        "after_defense_bits": 3401198070,
+        "raw_damage": "-6100219",
+        "capped_damage": "-6100219"
+      }
+    },
+    {
+      "label": "matrix-101-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 138.3699951171875,
+        "after_defense": 115.3699951171875,
+        "before_defense_bits": 1124753080,
+        "after_defense_bits": 1122418032,
+        "raw_damage": "115",
+        "capped_damage": "115"
+      }
+    },
+    {
+      "label": "matrix-101-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 100.73336029052734,
+        "after_defense": 77.73336029052734,
+        "before_defense_bits": 1120499579,
+        "after_defense_bits": 1117484923,
+        "raw_damage": "77",
+        "capped_damage": "77"
+      }
+    },
+    {
+      "label": "matrix-101-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -49.81320571899414,
+        "after_defense": -72.81320190429688,
+        "before_defense_bits": 3259449529,
+        "after_defense_bits": 3264323676,
+        "raw_damage": "-72",
+        "capped_damage": "-72"
+      }
+    },
+    {
+      "label": "matrix-101-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23214634.0,
+        "after_defense": 23214612.0,
+        "before_defense_bits": 1269898517,
+        "after_defense_bits": 1269898506,
+        "raw_damage": "23214612",
+        "capped_damage": "23214612"
+      }
+    },
+    {
+      "label": "matrix-101-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16900254.0,
+        "after_defense": 16900232.0,
+        "before_defense_bits": 1266741327,
+        "after_defense_bits": 1266741316,
+        "raw_damage": "16900232",
+        "capped_damage": "16900232"
+      }
+    },
+    {
+      "label": "matrix-101-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8357269.0,
+        "after_defense": -8357292.0,
+        "before_defense_bits": 3405712170,
+        "after_defense_bits": 3405712216,
+        "raw_damage": "-8357292",
+        "capped_damage": "-8357292"
+      }
+    },
+    {
+      "label": "matrix-101-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 138.3699951171875,
+        "after_defense": 115.3699951171875,
+        "before_defense_bits": 1124753080,
+        "after_defense_bits": 1122418032,
+        "raw_damage": "115",
+        "capped_damage": "115"
+      }
+    },
+    {
+      "label": "matrix-101-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 100.73336029052734,
+        "after_defense": 77.73336029052734,
+        "before_defense_bits": 1120499579,
+        "after_defense_bits": 1117484923,
+        "raw_damage": "77",
+        "capped_damage": "77"
+      }
+    },
+    {
+      "label": "matrix-101-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -49.81320571899414,
+        "after_defense": -72.81320190429688,
+        "before_defense_bits": 3259449529,
+        "after_defense_bits": 3264323676,
+        "raw_damage": "-72",
+        "capped_damage": "-72"
+      }
+    },
+    {
+      "label": "matrix-101-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23214634.0,
+        "after_defense": 23214612.0,
+        "before_defense_bits": 1269898517,
+        "after_defense_bits": 1269898506,
+        "raw_damage": "23214612",
+        "capped_damage": "23214612"
+      }
+    },
+    {
+      "label": "matrix-101-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16900254.0,
+        "after_defense": 16900232.0,
+        "before_defense_bits": 1266741327,
+        "after_defense_bits": 1266741316,
+        "raw_damage": "16900232",
+        "capped_damage": "16900232"
+      }
+    },
+    {
+      "label": "matrix-101-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8357269.0,
+        "after_defense": -8357292.0,
+        "before_defense_bits": 3405712170,
+        "after_defense_bits": 3405712216,
+        "raw_damage": "-8357292",
+        "capped_damage": "-8357292"
+      }
+    },
+    {
+      "label": "matrix-101-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 101.0,
+        "after_defense": 78.0,
+        "before_defense_bits": 1120534528,
+        "after_defense_bits": 1117519872,
+        "raw_damage": "78",
+        "capped_damage": "78"
+      }
+    },
+    {
+      "label": "matrix-101-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 73.52800750732422,
+        "after_defense": 50.52800750732422,
+        "before_defense_bits": 1116933719,
+        "after_defense_bits": 1112153262,
+        "raw_damage": "50",
+        "capped_damage": "50"
+      }
+    },
+    {
+      "label": "matrix-101-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.36000442504883,
+        "after_defense": -59.36000442504883,
+        "before_defense_bits": 3255922853,
+        "after_defense_bits": 3261952165,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-101-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 16944988.0,
+        "after_defense": 16944964.0,
+        "before_defense_bits": 1266763694,
+        "after_defense_bits": 1266763682,
+        "raw_damage": "16944964",
+        "capped_damage": "16944964"
+      }
+    },
+    {
+      "label": "matrix-101-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12335952.0,
+        "after_defense": 12335929.0,
+        "before_defense_bits": 1262238544,
+        "after_defense_bits": 1262238521,
+        "raw_damage": "12335929",
+        "capped_damage": "12335929"
+      }
+    },
+    {
+      "label": "matrix-101-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 101,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6100196.0,
+        "after_defense": -6100219.0,
+        "before_defense_bits": 3401198024,
+        "after_defense_bits": 3401198070,
+        "raw_damage": "-6100219",
+        "capped_damage": "-6100219"
+      }
+    },
+    {
+      "label": "matrix-102-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 102.0,
+        "after_defense": 79.0,
+        "before_defense_bits": 1120665600,
+        "after_defense_bits": 1117650944,
+        "raw_damage": "79",
+        "capped_damage": "79"
+      }
+    },
+    {
+      "label": "matrix-102-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 74.2560043334961,
+        "after_defense": 51.256004333496094,
+        "before_defense_bits": 1117029139,
+        "after_defense_bits": 1112344102,
+        "raw_damage": "51",
+        "capped_damage": "51"
+      }
+    },
+    {
+      "label": "matrix-102-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.720001220703125,
+        "after_defense": -59.720001220703125,
+        "before_defense_bits": 3256017224,
+        "after_defense_bits": 3262046536,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-102-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17112760.0,
+        "after_defense": 17112736.0,
+        "before_defense_bits": 1266847580,
+        "after_defense_bits": 1266847568,
+        "raw_damage": "17112736",
+        "capped_damage": "17112736"
+      }
+    },
+    {
+      "label": "matrix-102-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12458091.0,
+        "after_defense": 12458068.0,
+        "before_defense_bits": 1262360683,
+        "after_defense_bits": 1262360660,
+        "raw_damage": "12458068",
+        "capped_damage": "12458068"
+      }
+    },
+    {
+      "label": "matrix-102-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6160594.0,
+        "after_defense": -6160617.0,
+        "before_defense_bits": 3401318820,
+        "after_defense_bits": 3401318866,
+        "raw_damage": "-6160617",
+        "capped_damage": "-6160617"
+      }
+    },
+    {
+      "label": "matrix-102-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 139.74000549316406,
+        "after_defense": 116.74000549316406,
+        "before_defense_bits": 1124842865,
+        "after_defense_bits": 1122597602,
+        "raw_damage": "116",
+        "capped_damage": "116"
+      }
+    },
+    {
+      "label": "matrix-102-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 101.7307357788086,
+        "after_defense": 78.7307357788086,
+        "before_defense_bits": 1120630307,
+        "after_defense_bits": 1117615651,
+        "raw_damage": "78",
+        "capped_damage": "78"
+      }
+    },
+    {
+      "label": "matrix-102-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -50.3064079284668,
+        "after_defense": -73.30641174316406,
+        "before_defense_bits": 3259578819,
+        "after_defense_bits": 3264388322,
+        "raw_damage": "-73",
+        "capped_damage": "-73"
+      }
+    },
+    {
+      "label": "matrix-102-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23444482.0,
+        "after_defense": 23444460.0,
+        "before_defense_bits": 1270013441,
+        "after_defense_bits": 1270013430,
+        "raw_damage": "23444460",
+        "capped_damage": "23444460"
+      }
+    },
+    {
+      "label": "matrix-102-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17067584.0,
+        "after_defense": 17067560.0,
+        "before_defense_bits": 1266824992,
+        "after_defense_bits": 1266824980,
+        "raw_damage": "17067560",
+        "capped_damage": "17067560"
+      }
+    },
+    {
+      "label": "matrix-102-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8440014.0,
+        "after_defense": -8440037.0,
+        "before_defense_bits": 3405826254,
+        "after_defense_bits": 3405826277,
+        "raw_damage": "-8440037",
+        "capped_damage": "-8440037"
+      }
+    },
+    {
+      "label": "matrix-102-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 139.74000549316406,
+        "after_defense": 116.74000549316406,
+        "before_defense_bits": 1124842865,
+        "after_defense_bits": 1122597602,
+        "raw_damage": "116",
+        "capped_damage": "116"
+      }
+    },
+    {
+      "label": "matrix-102-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 101.7307357788086,
+        "after_defense": 78.7307357788086,
+        "before_defense_bits": 1120630307,
+        "after_defense_bits": 1117615651,
+        "raw_damage": "78",
+        "capped_damage": "78"
+      }
+    },
+    {
+      "label": "matrix-102-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -50.3064079284668,
+        "after_defense": -73.30641174316406,
+        "before_defense_bits": 3259578819,
+        "after_defense_bits": 3264388322,
+        "raw_damage": "-73",
+        "capped_damage": "-73"
+      }
+    },
+    {
+      "label": "matrix-102-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23444482.0,
+        "after_defense": 23444460.0,
+        "before_defense_bits": 1270013441,
+        "after_defense_bits": 1270013430,
+        "raw_damage": "23444460",
+        "capped_damage": "23444460"
+      }
+    },
+    {
+      "label": "matrix-102-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17067584.0,
+        "after_defense": 17067560.0,
+        "before_defense_bits": 1266824992,
+        "after_defense_bits": 1266824980,
+        "raw_damage": "17067560",
+        "capped_damage": "17067560"
+      }
+    },
+    {
+      "label": "matrix-102-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8440014.0,
+        "after_defense": -8440037.0,
+        "before_defense_bits": 3405826254,
+        "after_defense_bits": 3405826277,
+        "raw_damage": "-8440037",
+        "capped_damage": "-8440037"
+      }
+    },
+    {
+      "label": "matrix-102-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 102.0,
+        "after_defense": 79.0,
+        "before_defense_bits": 1120665600,
+        "after_defense_bits": 1117650944,
+        "raw_damage": "79",
+        "capped_damage": "79"
+      }
+    },
+    {
+      "label": "matrix-102-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 74.2560043334961,
+        "after_defense": 51.256004333496094,
+        "before_defense_bits": 1117029139,
+        "after_defense_bits": 1112344102,
+        "raw_damage": "51",
+        "capped_damage": "51"
+      }
+    },
+    {
+      "label": "matrix-102-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -36.720001220703125,
+        "after_defense": -59.720001220703125,
+        "before_defense_bits": 3256017224,
+        "after_defense_bits": 3262046536,
+        "raw_damage": "-59",
+        "capped_damage": "-59"
+      }
+    },
+    {
+      "label": "matrix-102-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17112760.0,
+        "after_defense": 17112736.0,
+        "before_defense_bits": 1266847580,
+        "after_defense_bits": 1266847568,
+        "raw_damage": "17112736",
+        "capped_damage": "17112736"
+      }
+    },
+    {
+      "label": "matrix-102-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12458091.0,
+        "after_defense": 12458068.0,
+        "before_defense_bits": 1262360683,
+        "after_defense_bits": 1262360660,
+        "raw_damage": "12458068",
+        "capped_damage": "12458068"
+      }
+    },
+    {
+      "label": "matrix-102-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 102,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6160594.0,
+        "after_defense": -6160617.0,
+        "before_defense_bits": 3401318820,
+        "after_defense_bits": 3401318866,
+        "raw_damage": "-6160617",
+        "capped_damage": "-6160617"
+      }
+    },
+    {
+      "label": "matrix-103-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 103.0,
+        "after_defense": 80.0,
+        "before_defense_bits": 1120796672,
+        "after_defense_bits": 1117782016,
+        "raw_damage": "80",
+        "capped_damage": "80"
+      }
+    },
+    {
+      "label": "matrix-103-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 74.98400115966797,
+        "after_defense": 51.98400115966797,
+        "before_defense_bits": 1117124559,
+        "after_defense_bits": 1112534942,
+        "raw_damage": "51",
+        "capped_damage": "51"
+      }
+    },
+    {
+      "label": "matrix-103-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.08000183105469,
+        "after_defense": -60.08000183105469,
+        "before_defense_bits": 3256111596,
+        "after_defense_bits": 3262140908,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-103-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17280532.0,
+        "after_defense": 17280508.0,
+        "before_defense_bits": 1266931466,
+        "after_defense_bits": 1266931454,
+        "raw_damage": "17280508",
+        "capped_damage": "17280508"
+      }
+    },
+    {
+      "label": "matrix-103-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12580228.0,
+        "after_defense": 12580205.0,
+        "before_defense_bits": 1262482820,
+        "after_defense_bits": 1262482797,
+        "raw_damage": "12580205",
+        "capped_damage": "12580205"
+      }
+    },
+    {
+      "label": "matrix-103-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6220992.0,
+        "after_defense": -6221015.0,
+        "before_defense_bits": 3401439616,
+        "after_defense_bits": 3401439662,
+        "raw_damage": "-6221015",
+        "capped_damage": "-6221015"
+      }
+    },
+    {
+      "label": "matrix-103-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 141.11000061035156,
+        "after_defense": 118.11000061035156,
+        "before_defense_bits": 1124932649,
+        "after_defense_bits": 1122777170,
+        "raw_damage": "118",
+        "capped_damage": "118"
+      }
+    },
+    {
+      "label": "matrix-103-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 102.72808837890625,
+        "after_defense": 79.72808837890625,
+        "before_defense_bits": 1120761032,
+        "after_defense_bits": 1117746376,
+        "raw_damage": "79",
+        "capped_damage": "79"
+      }
+    },
+    {
+      "label": "matrix-103-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -50.79960250854492,
+        "after_defense": -73.79960632324219,
+        "before_defense_bits": 3259708107,
+        "after_defense_bits": 3264452966,
+        "raw_damage": "-73",
+        "capped_damage": "-73"
+      }
+    },
+    {
+      "label": "matrix-103-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23674328.0,
+        "after_defense": 23674304.0,
+        "before_defense_bits": 1270128364,
+        "after_defense_bits": 1270128352,
+        "raw_damage": "23674304",
+        "capped_damage": "23674304"
+      }
+    },
+    {
+      "label": "matrix-103-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17234912.0,
+        "after_defense": 17234888.0,
+        "before_defense_bits": 1266908656,
+        "after_defense_bits": 1266908644,
+        "raw_damage": "17234888",
+        "capped_damage": "17234888"
+      }
+    },
+    {
+      "label": "matrix-103-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8522759.0,
+        "after_defense": -8522782.0,
+        "before_defense_bits": 3405908999,
+        "after_defense_bits": 3405909022,
+        "raw_damage": "-8522782",
+        "capped_damage": "-8522782"
+      }
+    },
+    {
+      "label": "matrix-103-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 141.11000061035156,
+        "after_defense": 118.11000061035156,
+        "before_defense_bits": 1124932649,
+        "after_defense_bits": 1122777170,
+        "raw_damage": "118",
+        "capped_damage": "118"
+      }
+    },
+    {
+      "label": "matrix-103-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 102.72808837890625,
+        "after_defense": 79.72808837890625,
+        "before_defense_bits": 1120761032,
+        "after_defense_bits": 1117746376,
+        "raw_damage": "79",
+        "capped_damage": "79"
+      }
+    },
+    {
+      "label": "matrix-103-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -50.79960250854492,
+        "after_defense": -73.79960632324219,
+        "before_defense_bits": 3259708107,
+        "after_defense_bits": 3264452966,
+        "raw_damage": "-73",
+        "capped_damage": "-73"
+      }
+    },
+    {
+      "label": "matrix-103-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23674328.0,
+        "after_defense": 23674304.0,
+        "before_defense_bits": 1270128364,
+        "after_defense_bits": 1270128352,
+        "raw_damage": "23674304",
+        "capped_damage": "23674304"
+      }
+    },
+    {
+      "label": "matrix-103-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17234912.0,
+        "after_defense": 17234888.0,
+        "before_defense_bits": 1266908656,
+        "after_defense_bits": 1266908644,
+        "raw_damage": "17234888",
+        "capped_damage": "17234888"
+      }
+    },
+    {
+      "label": "matrix-103-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8522759.0,
+        "after_defense": -8522782.0,
+        "before_defense_bits": 3405908999,
+        "after_defense_bits": 3405909022,
+        "raw_damage": "-8522782",
+        "capped_damage": "-8522782"
+      }
+    },
+    {
+      "label": "matrix-103-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 103.0,
+        "after_defense": 80.0,
+        "before_defense_bits": 1120796672,
+        "after_defense_bits": 1117782016,
+        "raw_damage": "80",
+        "capped_damage": "80"
+      }
+    },
+    {
+      "label": "matrix-103-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 74.98400115966797,
+        "after_defense": 51.98400115966797,
+        "before_defense_bits": 1117124559,
+        "after_defense_bits": 1112534942,
+        "raw_damage": "51",
+        "capped_damage": "51"
+      }
+    },
+    {
+      "label": "matrix-103-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.08000183105469,
+        "after_defense": -60.08000183105469,
+        "before_defense_bits": 3256111596,
+        "after_defense_bits": 3262140908,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-103-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17280532.0,
+        "after_defense": 17280508.0,
+        "before_defense_bits": 1266931466,
+        "after_defense_bits": 1266931454,
+        "raw_damage": "17280508",
+        "capped_damage": "17280508"
+      }
+    },
+    {
+      "label": "matrix-103-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12580228.0,
+        "after_defense": 12580205.0,
+        "before_defense_bits": 1262482820,
+        "after_defense_bits": 1262482797,
+        "raw_damage": "12580205",
+        "capped_damage": "12580205"
+      }
+    },
+    {
+      "label": "matrix-103-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 103,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6220992.0,
+        "after_defense": -6221015.0,
+        "before_defense_bits": 3401439616,
+        "after_defense_bits": 3401439662,
+        "raw_damage": "-6221015",
+        "capped_damage": "-6221015"
+      }
+    },
+    {
+      "label": "matrix-104-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.0,
+        "after_defense": 81.0,
+        "before_defense_bits": 1120927744,
+        "after_defense_bits": 1117913088,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-104-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 75.71199798583984,
+        "after_defense": 52.711997985839844,
+        "before_defense_bits": 1117219979,
+        "after_defense_bits": 1112725782,
+        "raw_damage": "52",
+        "capped_damage": "52"
+      }
+    },
+    {
+      "label": "matrix-104-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.44000244140625,
+        "after_defense": -60.44000244140625,
+        "before_defense_bits": 3256205968,
+        "after_defense_bits": 3262235280,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-104-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17448304.0,
+        "after_defense": 17448280.0,
+        "before_defense_bits": 1267015352,
+        "after_defense_bits": 1267015340,
+        "raw_damage": "17448280",
+        "capped_damage": "17448280"
+      }
+    },
+    {
+      "label": "matrix-104-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12702367.0,
+        "after_defense": 12702344.0,
+        "before_defense_bits": 1262604959,
+        "after_defense_bits": 1262604936,
+        "raw_damage": "12702344",
+        "capped_damage": "12702344"
+      }
+    },
+    {
+      "label": "matrix-104-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6281390.0,
+        "after_defense": -6281413.0,
+        "before_defense_bits": 3401560412,
+        "after_defense_bits": 3401560458,
+        "raw_damage": "-6281413",
+        "capped_damage": "-6281413"
+      }
+    },
+    {
+      "label": "matrix-104-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 142.47999572753906,
+        "after_defense": 119.47999572753906,
+        "before_defense_bits": 1125022433,
+        "after_defense_bits": 1122956738,
+        "raw_damage": "119",
+        "capped_damage": "119"
+      }
+    },
+    {
+      "label": "matrix-104-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 103.7254409790039,
+        "after_defense": 80.7254409790039,
+        "before_defense_bits": 1120891757,
+        "after_defense_bits": 1117877101,
+        "raw_damage": "80",
+        "capped_damage": "80"
+      }
+    },
+    {
+      "label": "matrix-104-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -51.29280090332031,
+        "after_defense": -74.29280090332031,
+        "before_defense_bits": 3259837396,
+        "after_defense_bits": 3264517610,
+        "raw_damage": "-74",
+        "capped_damage": "-74"
+      }
+    },
+    {
+      "label": "matrix-104-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23904176.0,
+        "after_defense": 23904152.0,
+        "before_defense_bits": 1270243288,
+        "after_defense_bits": 1270243276,
+        "raw_damage": "23904152",
+        "capped_damage": "23904152"
+      }
+    },
+    {
+      "label": "matrix-104-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17402242.0,
+        "after_defense": 17402220.0,
+        "before_defense_bits": 1266992321,
+        "after_defense_bits": 1266992310,
+        "raw_damage": "17402220",
+        "capped_damage": "17402220"
+      }
+    },
+    {
+      "label": "matrix-104-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8605504.0,
+        "after_defense": -8605527.0,
+        "before_defense_bits": 3405991744,
+        "after_defense_bits": 3405991767,
+        "raw_damage": "-8605527",
+        "capped_damage": "-8605527"
+      }
+    },
+    {
+      "label": "matrix-104-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 142.47999572753906,
+        "after_defense": 119.47999572753906,
+        "before_defense_bits": 1125022433,
+        "after_defense_bits": 1122956738,
+        "raw_damage": "119",
+        "capped_damage": "119"
+      }
+    },
+    {
+      "label": "matrix-104-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 103.7254409790039,
+        "after_defense": 80.7254409790039,
+        "before_defense_bits": 1120891757,
+        "after_defense_bits": 1117877101,
+        "raw_damage": "80",
+        "capped_damage": "80"
+      }
+    },
+    {
+      "label": "matrix-104-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -51.29280090332031,
+        "after_defense": -74.29280090332031,
+        "before_defense_bits": 3259837396,
+        "after_defense_bits": 3264517610,
+        "raw_damage": "-74",
+        "capped_damage": "-74"
+      }
+    },
+    {
+      "label": "matrix-104-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 23904176.0,
+        "after_defense": 23904152.0,
+        "before_defense_bits": 1270243288,
+        "after_defense_bits": 1270243276,
+        "raw_damage": "23904152",
+        "capped_damage": "23904152"
+      }
+    },
+    {
+      "label": "matrix-104-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17402242.0,
+        "after_defense": 17402220.0,
+        "before_defense_bits": 1266992321,
+        "after_defense_bits": 1266992310,
+        "raw_damage": "17402220",
+        "capped_damage": "17402220"
+      }
+    },
+    {
+      "label": "matrix-104-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8605504.0,
+        "after_defense": -8605527.0,
+        "before_defense_bits": 3405991744,
+        "after_defense_bits": 3405991767,
+        "raw_damage": "-8605527",
+        "capped_damage": "-8605527"
+      }
+    },
+    {
+      "label": "matrix-104-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.0,
+        "after_defense": 81.0,
+        "before_defense_bits": 1120927744,
+        "after_defense_bits": 1117913088,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-104-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 75.71199798583984,
+        "after_defense": 52.711997985839844,
+        "before_defense_bits": 1117219979,
+        "after_defense_bits": 1112725782,
+        "raw_damage": "52",
+        "capped_damage": "52"
+      }
+    },
+    {
+      "label": "matrix-104-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.44000244140625,
+        "after_defense": -60.44000244140625,
+        "before_defense_bits": 3256205968,
+        "after_defense_bits": 3262235280,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-104-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17448304.0,
+        "after_defense": 17448280.0,
+        "before_defense_bits": 1267015352,
+        "after_defense_bits": 1267015340,
+        "raw_damage": "17448280",
+        "capped_damage": "17448280"
+      }
+    },
+    {
+      "label": "matrix-104-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12702367.0,
+        "after_defense": 12702344.0,
+        "before_defense_bits": 1262604959,
+        "after_defense_bits": 1262604936,
+        "raw_damage": "12702344",
+        "capped_damage": "12702344"
+      }
+    },
+    {
+      "label": "matrix-104-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 104,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6281390.0,
+        "after_defense": -6281413.0,
+        "before_defense_bits": 3401560412,
+        "after_defense_bits": 3401560458,
+        "raw_damage": "-6281413",
+        "capped_damage": "-6281413"
+      }
+    },
+    {
+      "label": "matrix-105-0-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.99999237060547,
+        "after_defense": 81.99999237060547,
+        "before_defense_bits": 1121058815,
+        "after_defense_bits": 1118044159,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-105-0-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 76.43999481201172,
+        "after_defense": 53.43999481201172,
+        "before_defense_bits": 1117315399,
+        "after_defense_bits": 1112916622,
+        "raw_damage": "53",
+        "capped_damage": "53"
+      }
+    },
+    {
+      "label": "matrix-105-0-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.79999923706055,
+        "after_defense": -60.79999923706055,
+        "before_defense_bits": 3256300339,
+        "after_defense_bits": 3262329651,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-105-0-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17616076.0,
+        "after_defense": 17616052.0,
+        "before_defense_bits": 1267099238,
+        "after_defense_bits": 1267099226,
+        "raw_damage": "17616052",
+        "capped_damage": "17616052"
+      }
+    },
+    {
+      "label": "matrix-105-0-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12824504.0,
+        "after_defense": 12824481.0,
+        "before_defense_bits": 1262727096,
+        "after_defense_bits": 1262727073,
+        "raw_damage": "12824481",
+        "capped_damage": "12824481"
+      }
+    },
+    {
+      "label": "matrix-105-0-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6341788.0,
+        "after_defense": -6341811.0,
+        "before_defense_bits": 3401681208,
+        "after_defense_bits": 3401681254,
+        "raw_damage": "-6341811",
+        "capped_damage": "-6341811"
+      }
+    },
+    {
+      "label": "matrix-105-1-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 143.84999084472656,
+        "after_defense": 120.84999084472656,
+        "before_defense_bits": 1125112217,
+        "after_defense_bits": 1123136306,
+        "raw_damage": "120",
+        "capped_damage": "120"
+      }
+    },
+    {
+      "label": "matrix-105-1-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.7228012084961,
+        "after_defense": 81.7228012084961,
+        "before_defense_bits": 1121022483,
+        "after_defense_bits": 1118007827,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-105-1-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -51.7859992980957,
+        "after_defense": -74.78599548339844,
+        "before_defense_bits": 3259966685,
+        "after_defense_bits": 3264582254,
+        "raw_damage": "-74",
+        "capped_damage": "-74"
+      }
+    },
+    {
+      "label": "matrix-105-1-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 24134024.0,
+        "after_defense": 24134000.0,
+        "before_defense_bits": 1270358212,
+        "after_defense_bits": 1270358200,
+        "raw_damage": "24134000",
+        "capped_damage": "24134000"
+      }
+    },
+    {
+      "label": "matrix-105-1-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17569570.0,
+        "after_defense": 17569548.0,
+        "before_defense_bits": 1267075985,
+        "after_defense_bits": 1267075974,
+        "raw_damage": "17569548",
+        "capped_damage": "17569548"
+      }
+    },
+    {
+      "label": "matrix-105-1-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8688249.0,
+        "after_defense": -8688272.0,
+        "before_defense_bits": 3406074489,
+        "after_defense_bits": 3406074512,
+        "raw_damage": "-8688272",
+        "capped_damage": "-8688272"
+      }
+    },
+    {
+      "label": "matrix-105-2-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 143.84999084472656,
+        "after_defense": 120.84999084472656,
+        "before_defense_bits": 1125112217,
+        "after_defense_bits": 1123136306,
+        "raw_damage": "120",
+        "capped_damage": "120"
+      }
+    },
+    {
+      "label": "matrix-105-2-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.7228012084961,
+        "after_defense": 81.7228012084961,
+        "before_defense_bits": 1121022483,
+        "after_defense_bits": 1118007827,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-105-2-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -51.7859992980957,
+        "after_defense": -74.78599548339844,
+        "before_defense_bits": 3259966685,
+        "after_defense_bits": 3264582254,
+        "raw_damage": "-74",
+        "capped_damage": "-74"
+      }
+    },
+    {
+      "label": "matrix-105-2-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 24134024.0,
+        "after_defense": 24134000.0,
+        "before_defense_bits": 1270358212,
+        "after_defense_bits": 1270358200,
+        "raw_damage": "24134000",
+        "capped_damage": "24134000"
+      }
+    },
+    {
+      "label": "matrix-105-2-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17569570.0,
+        "after_defense": 17569548.0,
+        "before_defense_bits": 1267075985,
+        "after_defense_bits": 1267075974,
+        "raw_damage": "17569548",
+        "capped_damage": "17569548"
+      }
+    },
+    {
+      "label": "matrix-105-2-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -8688249.0,
+        "after_defense": -8688272.0,
+        "before_defense_bits": 3406074489,
+        "after_defense_bits": 3406074512,
+        "raw_damage": "-8688272",
+        "capped_damage": "-8688272"
+      }
+    },
+    {
+      "label": "matrix-105-3-100-0",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 104.99999237060547,
+        "after_defense": 81.99999237060547,
+        "before_defense_bits": 1121058815,
+        "after_defense_bits": 1118044159,
+        "raw_damage": "81",
+        "capped_damage": "81"
+      }
+    },
+    {
+      "label": "matrix-105-3-100-1",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 76.43999481201172,
+        "after_defense": 53.43999481201172,
+        "before_defense_bits": 1117315399,
+        "after_defense_bits": 1112916622,
+        "raw_damage": "53",
+        "capped_damage": "53"
+      }
+    },
+    {
+      "label": "matrix-105-3-100-2",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -37.79999923706055,
+        "after_defense": -60.79999923706055,
+        "before_defense_bits": 3256300339,
+        "after_defense_bits": 3262329651,
+        "raw_damage": "-60",
+        "capped_damage": "-60"
+      }
+    },
+    {
+      "label": "matrix-105-3-16777217-0",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 1.0,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.0,
+        "sequence_rate": 1.0,
+        "boost_rate": 1.0,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 17616076.0,
+        "after_defense": 17616052.0,
+        "before_defense_bits": 1267099238,
+        "after_defense_bits": 1267099226,
+        "raw_damage": "17616052",
+        "capped_damage": "17616052"
+      }
+    },
+    {
+      "label": "matrix-105-3-16777217-1",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": 0.7,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 1.3,
+        "sequence_rate": 1.00000006,
+        "boost_rate": 0.8,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": 12824504.0,
+        "after_defense": 12824481.0,
+        "before_defense_bits": 1262727096,
+        "after_defense_bits": 1262727073,
+        "raw_damage": "12824481",
+        "capped_damage": "12824481"
+      }
+    },
+    {
+      "label": "matrix-105-3-16777217-2",
+      "inputs": {
+        "player_attack": 16777217,
+        "sampled_percent": 105,
+        "counter_rate": -0.5,
+        "attribute_relation": 3,
+        "selected_attribute_rate": 1.37,
+        "skill_rate": 2.0,
+        "sequence_rate": 0.3,
+        "boost_rate": 1.2,
+        "defense": 23
+      },
+      "expected": {
+        "before_defense": -6341788.0,
+        "after_defense": -6341811.0,
+        "before_defense_bits": 3401681208,
+        "after_defense_bits": 3401681254,
+        "raw_damage": "-6341811",
+        "capped_damage": "-6341811"
+      }
+    },
+    {
+      "label": "ordinary",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 20
+      },
+      "expected": {
+        "before_defense": 100.0,
+        "after_defense": 80.0,
+        "before_defense_bits": 1120403456,
+        "after_defense_bits": 1117782016,
+        "raw_damage": "80",
+        "capped_damage": "80"
+      }
+    },
+    {
+      "label": "round-before-truncate",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 105,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": 104.99999237060547,
+        "after_defense": 104.99999237060547,
+        "before_defense_bits": 1121058815,
+        "after_defense_bits": 1121058815,
+        "raw_damage": "104",
+        "capped_damage": "104"
+      }
+    },
+    {
+      "label": "zero-damage",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 100
+      },
+      "expected": {
+        "before_defense": 100.0,
+        "after_defense": 0.0,
+        "before_defense_bits": 1120403456,
+        "after_defense_bits": 0,
+        "raw_damage": "0",
+        "capped_damage": "0"
+      }
+    },
+    {
+      "label": "negative-damage",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 101
+      },
+      "expected": {
+        "before_defense": 100.0,
+        "after_defense": -1.0,
+        "before_defense_bits": 1120403456,
+        "after_defense_bits": 3212836864,
+        "raw_damage": "-1",
+        "capped_damage": "-1"
+      }
+    },
+    {
+      "label": "zero-counter-rate",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 0,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 20
+      },
+      "expected": {
+        "before_defense": 0.0,
+        "after_defense": -20.0,
+        "before_defense_bits": 0,
+        "after_defense_bits": 3248488448,
+        "raw_damage": "-20",
+        "capped_damage": "-20"
+      }
+    },
+    {
+      "label": "zero-selected-rate",
+      "inputs": {
+        "player_attack": 100,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 1,
+        "selected_attribute_rate": 0,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 20
+      },
+      "expected": {
+        "before_defense": 0.0,
+        "after_defense": -20.0,
+        "before_defense_bits": 0,
+        "after_defense_bits": 3248488448,
+        "raw_damage": "-20",
+        "capped_damage": "-20"
+      }
+    },
+    {
+      "label": "negative-zero",
+      "inputs": {
+        "player_attack": 0,
+        "sampled_percent": 100,
+        "counter_rate": -1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": -0.0,
+        "after_defense": -0.0,
+        "before_defense_bits": 2147483648,
+        "after_defense_bits": 2147483648,
+        "raw_damage": "0",
+        "capped_damage": "0"
+      }
+    },
+    {
+      "label": "negative-truncation",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": -1.75,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": -1.75,
+        "after_defense": -1.75,
+        "before_defense_bits": 3219128320,
+        "after_defense_bits": 3219128320,
+        "raw_damage": "-1",
+        "capped_damage": "-1"
+      }
+    },
+    {
+      "label": "positive-truncation",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1.75,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": 1.75,
+        "after_defense": 1.75,
+        "before_defense_bits": 1071644672,
+        "after_defense_bits": 1071644672,
+        "raw_damage": "1",
+        "capped_damage": "1"
+      }
+    },
+    {
+      "label": "special-defense",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1e+30,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 2147483647
+      },
+      "expected": {
+        "before_defense": 1.0000000150474662e+30,
+        "after_defense": 1.0,
+        "before_defense_bits": 1900671690,
+        "after_defense_bits": 1065353216,
+        "raw_damage": "1",
+        "capped_damage": "1"
+      }
+    },
+    {
+      "label": "below-cap",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1e+18,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": 9.999999843067494e+17,
+        "after_defense": 9.999999843067494e+17,
+        "before_defense_bits": 1566444395,
+        "after_defense_bits": 1566444395,
+        "raw_damage": "999999984306749440",
+        "capped_damage": "999999984306749440"
+      }
+    },
+    {
+      "label": "above-cap",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 1.0000000530262262e+18,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": 1.0000000530262262e+18,
+        "after_defense": 1.0000000530262262e+18,
+        "before_defense_bits": 1566444396,
+        "after_defense_bits": 1566444396,
+        "raw_damage": "1000000053026226176",
+        "capped_damage": "999999999999999999"
+      }
+    },
+    {
+      "label": "minimum-integer",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": -9.223372036854776e+18,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": -9.223372036854776e+18,
+        "after_defense": -9.223372036854776e+18,
+        "before_defense_bits": 3741319168,
+        "after_defense_bits": 3741319168,
+        "raw_damage": "-9223372036854775808",
+        "capped_damage": "-9223372036854775808"
+      }
+    },
+    {
+      "label": "last-positive-convertible",
+      "inputs": {
+        "player_attack": 1,
+        "sampled_percent": 100,
+        "counter_rate": 1,
+        "attribute_relation": 0,
+        "selected_attribute_rate": 7,
+        "skill_rate": 9.223371487098962e+18,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": 0
+      },
+      "expected": {
+        "before_defense": 9.223371487098962e+18,
+        "after_defense": 9.223371487098962e+18,
+        "before_defense_bits": 1593835519,
+        "after_defense_bits": 1593835519,
+        "raw_damage": "9223371487098961920",
+        "capped_damage": "999999999999999999"
+      }
+    },
+    {
+      "label": "minimum-defense",
+      "inputs": {
+        "player_attack": -2147483648,
+        "sampled_percent": 95,
+        "counter_rate": 0.125,
+        "attribute_relation": 2,
+        "selected_attribute_rate": 0.5,
+        "skill_rate": 1,
+        "sequence_rate": 1,
+        "boost_rate": 1,
+        "defense": -2147483648
+      },
+      "expected": {
+        "before_defense": -127506840.0,
+        "after_defense": 2019976832.0,
+        "before_defense_bits": 3438490419,
+        "after_defense_bits": 1324403917,
+        "raw_damage": "2019976832",
+        "capped_damage": "2019976832"
+      }
+    }
+  ]
+}

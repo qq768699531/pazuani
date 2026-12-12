@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://content/components/framework_preview_screen.tscn" id="1"]
+
+[node name="FrameworkFirstPlay" instance=ExtResource("1")]
+screen_title = "初次游玩场景框架占位"
+screen_description = "仅确认此场景类别存在；原版流程内容、完成条件与跳转仍待核实。"

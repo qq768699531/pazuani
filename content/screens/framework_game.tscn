@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://content/components/framework_preview_screen.tscn" id="1"]
+
+[node name="FrameworkGame" instance=ExtResource("1")]
+screen_title = "游戏场景框架占位"
+screen_description = "仅确认此场景类别存在；实际玩法、战斗界面与操作规则仍待核实。"
