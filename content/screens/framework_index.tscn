@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="PackedScene" path="res://content/components/framework_preview_screen.tscn" id="1"]
-
-[node name="FrameworkIndex" instance=ExtResource("1")]
-screen_title = "界面框架目录"
-screen_description = "按进入游戏前、游戏前主界面、游戏中次要界面分离预览。只复原目前可观察的画面，不补画未确认内容。"
-is_catalog = true

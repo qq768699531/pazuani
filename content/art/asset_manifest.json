@@ -3,7 +3,7 @@
   "assets": [
     {
       "id": "pazuani-application-icon",
-      "role": "Confirmed game application icon; displayed only in the framework directory and used as the Godot project icon.",
+      "role": "Confirmed game application icon used as the Godot project icon.",
       "path": "content/art/app_icon.png",
       "status": "integrated",
       "technical": {
@@ -52,7 +52,7 @@
       },
       {
         "id": "pazuani-communication-window-atlas",
-        "role": "Observed green error-window frame and red/green buttons. Local preview actions are explicitly labelled and do not implement original network behavior.",
+        "role": "Observed green error-window frame and red/green buttons; network behavior is not established by this artwork.",
         "path": "content/art/UI_subWindow.png",
         "status": "integrated",
         "technical": {
