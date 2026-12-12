@@ -1,0 +1,115 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://content/components/framework_preview_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://content/fonts/framework_ui_theme.tres" id="2"]
+[ext_resource type="Texture2D" path="res://content/art/app_icon.png" id="3"]
+
+[node name="FrameworkPreviewScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+theme = ExtResource("2")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.055, 0.07, 0.11, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 36.0
+offset_right = -36.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="CenterContainer" type="CenterContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="Body" type="VBoxContainer" parent="MarginContainer/CenterContainer"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="GameIconCenter" type="CenterContainer" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+
+[node name="GameIcon" type="TextureRect" parent="MarginContainer/CenterContainer/Body/GameIconCenter"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScreenTitle" type="Label" parent="MarginContainer/CenterContainer/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "界面框架预览"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ScreenDescription" type="Label" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "场景说明"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SectionTitle" type="Label" parent="MarginContainer/CenterContainer/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "开发预览 · 不代表原版转场"
+horizontal_alignment = 1
+
+[node name="PreviewTitleButton" type="Button" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "进入游戏前 · 登录"
+
+[node name="PreviewFirstPlayButton" type="Button" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "初次游玩场景占位"
+
+[node name="PreviewHomeButton" type="Button" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "游戏前 · 主界面"
+
+[node name="PreviewGameButton" type="Button" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "游戏中 · 次要界面"
+
+[node name="CatalogButton" type="Button" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "返回框架目录"
+
+[node name="BoundaryNotice" type="Label" parent="MarginContainer/CenterContainer/Body"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+text = "框架边界"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

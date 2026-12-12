@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "pazuani-application-icon",
+      "role": "Confirmed game application icon; displayed only in the framework directory and used as the Godot project icon.",
+      "path": "content/art/app_icon.png",
+      "status": "integrated",
+      "technical": {
+        "dimensions": "192x192",
+        "alpha": true,
+        "anchor": "center",
+        "frames": 1,
+        "filtering": "linear"
+      },
+      "source": {
+        "kind": "user-provided-original",
+        "url_or_tool": "User-provided original game asset, app_icon.png; application configuration identifies it as the app icon.",
+        "creator": "User confirms ownership and authorization for project use.",
+        "created_at": "",
+        "license": "User explicitly confirmed the original game assets belong to them and may be used.",
+        "attribution": "No additional attribution requested by the user.",
+        "prompt_or_source_record": "The original application configuration references the app_icon resource."
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+      {
+        "id": "pazuani-communication-loading-atlas",
+        "role": "Observed communication loading text, wave pattern, cloud and mascot. Static presentation only; no inferred loading duration or completed game state.",
+        "path": "content/art/UI_loading.png",
+        "status": "integrated",
+        "technical": {
+          "dimensions": "512x512",
+          "alpha": true,
+          "filtering": "linear"
+        },
+        "source": {
+          "kind": "user-provided-original",
+          "url_or_tool": "UI_loading.png; original artwork identified in the observed communication screen.",
+          "license": "User explicitly confirmed ownership and authorization for project use."
+        },
+        "verification": {
+          "native_scale_reviewed": true,
+          "in_engine_reviewed": true,
+          "technical_checks_passed": true
+        }
+      },
+      {
+        "id": "pazuani-communication-window-atlas",
+        "role": "Observed green error-window frame and red/green buttons. Local preview actions are explicitly labelled and do not implement original network behavior.",
+        "path": "content/art/UI_subWindow.png",
+        "status": "integrated",
+        "technical": {
+          "dimensions": "512x512",
+          "alpha": true,
+          "filtering": "linear"
+        },
+        "source": {
+          "kind": "user-provided-original",
+          "url_or_tool": "UI_subWindow.png; original artwork identified in the observed communication-error screen.",
+          "license": "User explicitly confirmed ownership and authorization for project use."
+        },
+        "verification": {
+          "native_scale_reviewed": true,
+          "in_engine_reviewed": true,
+          "technical_checks_passed": true
+        }
+      }
+  ]
+}
