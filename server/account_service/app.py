@@ -11,6 +11,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import accounts
+import game_state
 from config import game_origins, parse_config
 
 
@@ -22,10 +23,12 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 class AccountServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, db, origins=()):
+    def __init__(self, address, db, origins=(), seed=None):
         self.db = db
         self.origins = tuple(origins)
+        self.seed = seed
         accounts.initialize_db(db)
+        game_state.initialize_db(db)
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, AccountHandler)
@@ -67,7 +70,7 @@ class AccountHandler(BaseHTTPRequestHandler):
     def send_error(self, code, message=None, explain=None):
         self.respond(code, {"error": "invalid request"})
 
-    def credentials(self):
+    def json_body(self):
         lengths = self.headers.get_all("Content-Length", [])
         if (self.headers.get_all("Transfer-Encoding") or len(lengths) != 1
                 or not re.fullmatch(r"[0-9]{1,10}", lengths[0])):
@@ -83,15 +86,21 @@ class AccountHandler(BaseHTTPRequestHandler):
             if len(body) != length:
                 raise ValueError
             data = json.loads(body.decode("utf-8"))
-            if not isinstance(data, dict) or set(data) != {"username", "password"}:
+            if not isinstance(data, dict):
                 raise ValueError
-            username, password = data["username"], data["password"]
-            if (not isinstance(username, str) or not USERNAME.fullmatch(username)
-                    or not isinstance(password, str) or not 8 <= len(password) <= 128):
-                raise ValueError
-            password.encode("utf-8")
         except (ValueError, UnicodeError, RecursionError):
-            raise ValueError("invalid credentials format") from None
+            raise ValueError("invalid JSON") from None
+        return data
+
+    def credentials(self):
+        data = self.json_body()
+        if set(data) != {"username", "password"}:
+            raise ValueError("invalid credentials format")
+        username, password = data["username"], data["password"]
+        if (not isinstance(username, str) or not USERNAME.fullmatch(username)
+                or not isinstance(password, str) or not 8 <= len(password) <= 128):
+            raise ValueError("invalid credentials format")
+        password.encode("utf-8")
         return username, password
 
     def bearer(self):
@@ -102,12 +111,19 @@ class AccountHandler(BaseHTTPRequestHandler):
         return hashlib.sha256(token.encode("ascii")).digest() if TOKEN.fullmatch(token) else None
 
     def do_POST(self):
-        if self.path not in ("/api/accounts", "/api/sessions"):
+        if self.path == "/api/v1/battles":
+            self.game_request("start")
+            return
+        match = re.fullmatch(r"/api/v1/battles/([A-Za-z0-9_-]{32})/result", self.path)
+        if match:
+            self.game_request("result", match.group(1))
+            return
+        if self.path not in ("/api/accounts", "/api/sessions", "/api/v1/accounts", "/api/v1/sessions"):
             self.respond(404, {"error": "not found"})
             return
         try:
             username, password = self.credentials()
-            if self.path == "/api/accounts":
+            if self.path in ("/api/accounts", "/api/v1/accounts"):
                 try:
                     account = accounts.register(self.server.db, username, password)
                 except sqlite3.IntegrityError:
@@ -146,10 +162,43 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_GET(self):
-        if self.path != "/api/session":
+        if self.path == "/api/v1/home":
+            self.game_request("home")
+        elif self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
         else:
             self.session_request(False)
+
+    def do_PUT(self):
+        if self.path == "/api/v1/team":
+            self.game_request("team")
+        else:
+            self.respond(404, {"error": "not found"})
+
+    def game_request(self, action, battle_id=None):
+        token_hash = self.bearer()
+        if token_hash is None:
+            self.respond(401, {"error": "invalid session"})
+            return
+        try:
+            session = accounts.find_session(self.server.db, token_hash)
+            if session is None:
+                self.respond(401, {"error": "invalid session"})
+                return
+            if self.server.seed is None:
+                self.respond(503, {"error": "game seed not configured"})
+                return
+            data = None if action == "home" else self.json_body()
+            result = game_state.execute(self.server.db, session["account_id"],
+                                        self.server.seed, action, data, battle_id)
+            self.respond(201 if action == "start" else 200, result)
+        except game_state.GameError as error:
+            self.respond(error.status, {"error": error.message})
+        except (ValueError, UnicodeError):
+            self.respond(400, {"error": "invalid request"})
+        except sqlite3.Error as error:
+            logging.error("Game database error: %s", type(error).__name__)
+            self.respond(500, {"error": "service unavailable"})
 
     def do_OPTIONS(self):
         origin = self.headers.get("Origin")
@@ -157,20 +206,29 @@ class AccountHandler(BaseHTTPRequestHandler):
             "/api/accounts": "POST",
             "/api/sessions": "POST",
             "/api/session": "GET, DELETE",
+            "/api/v1/accounts": "POST",
+            "/api/v1/sessions": "POST",
+            "/api/v1/session": "GET, DELETE",
+            "/api/v1/home": "GET",
+            "/api/v1/team": "PUT",
+            "/api/v1/battles": "POST",
         }
-        if self.path not in methods or origin not in self.server.origins:
+        method = methods.get(self.path)
+        if re.fullmatch(r"/api/v1/battles/[A-Za-z0-9_-]{32}/result", self.path):
+            method = "POST"
+        if method is None or origin not in self.server.origins:
             self.respond(403, {"error": "origin not allowed"})
             return
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
-        self.send_header("Access-Control-Allow-Methods", methods[self.path])
+        self.send_header("Access-Control-Allow-Methods", method)
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
         self.send_header("Vary", "Origin")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
     def do_DELETE(self):
-        if self.path != "/api/session":
+        if self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
         else:
             self.session_request(True)
@@ -180,7 +238,9 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     host, port, db = parse_config(os.environ)
     # 非回环部署必须通过本地反向代理提供 HTTPS；本服务本身不终止 TLS。
-    server = AccountServer((host, port), db, game_origins(os.environ))
+    seed_path = os.environ.get("PAZUANI_GAME_SEED")
+    seed = game_state.load_seed(seed_path) if seed_path else None
+    server = AccountServer((host, port), db, game_origins(os.environ), seed)
     logging.info("Account service listening on %s:%d", host, port)
     try:
         server.serve_forever()

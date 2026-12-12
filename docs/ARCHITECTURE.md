@@ -9,4 +9,35 @@
 
 独立账号服务使用 Python 标准库，在 `server\account_service` 中设置 `PAZUANI_LISTEN_URL` 和 `PAZUANI_ACCOUNT_DB` 后运行 `python app.py`。监听 URL 必须是带显式端口、不含路径的 IP；数据库路径必须显式指定。服务没有内置 TLS 或登录限流，云端运行必须由反向代理提供 HTTPS 和登录限流，并通过防火墙禁止直接访问后端 HTTP 端口；数据库文件也需要限制访问。
 
-此账号服务、原生登录界面及衔接均为新建，不代表原版协议或画面；界面默认日文，文本由 Godot 翻译资源管理。客户端通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 指定服务；HTTP 仅允许回环地址，远程必须使用 HTTPS，回环地址指运行客户端的设备。Android 导出时须启用网络权限。Web 跨源部署时，服务端通过 `PAZUANI_GAME_ORIGINS` 指定逗号分隔的游戏来源（精确到协议、域名和端口），仅允许 HTTPS 或回环 HTTP。原版授权数据及游戏会话契约尚未完整确认，其他在线模块仍待实现。旧 Godot TCP 骨架不提供账号服务。
+此账号服务、原生登录界面及衔接均为新建，不代表原版协议或画面；界面默认日文，文本由 Godot 翻译资源管理。客户端通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 指定服务；HTTP 仅允许回环地址，远程必须使用 HTTPS，回环地址指运行客户端的设备。Android 导出时须启用网络权限。Web 跨源部署时，服务端通过 `PAZUANI_GAME_ORIGINS` 指定逗号分隔的游戏来源（精确到协议、域名和端口），仅允许 HTTPS 或回环 HTTP。旧 Godot TCP 骨架不提供账号服务。
+
+## 自建游戏服务 v1
+
+在启动账号服务前，将 `PAZUANI_GAME_SEED` 设置为种子 JSON 的路径；`example_seed.json` 仅为测试数据。未设置时账号服务仍可使用，游戏接口返回 503。种子中的 `characters`、`initial_team`、`stages` 均为非空且不重复的标识列表，初始编队必须属于角色列表。各账号首次访问时获得全部种子角色、初始编队和首个关卡；胜利解锁下一个关卡，失败不推进。这些都是自建规则，不是原版事实。种子在启动时加载；不要删除或重命名已有存档引用的标识，服务会拒绝不兼容的存档。
+
+本机 PowerShell 启动示例（先切换到账号服务目录）：
+
+```powershell
+$env:PAZUANI_LISTEN_URL = "http://127.0.0.1:8765"
+$env:PAZUANI_ACCOUNT_DB = "$HOME\pazuani.sqlite"
+$env:PAZUANI_GAME_SEED = (Resolve-Path .\example_seed.json).Path
+python .\app.py
+```
+
+使用同一数据库和种子重新启动即可恢复数据；运行 `python -m unittest -v test_game_service` 可执行本地接口与启动测试。端口占用时须选择空闲端口。手机与服务端同网时，应配置监听地址及防火墙，并通过提供可信 HTTPS 证书和登录限流的反向代理访问，在客户端填写电脑的局域网地址和代理端口；不要把本机的 `127.0.0.1` 当作手机地址。也可在开发时通过 USB 的 `adb reverse` 将手机回环端口映射到电脑回环端口。以上手机连接方式尚未经实机验证。
+
+JSON 请求使用 `Content-Type: application/json`；除注册和登录外均使用 `Authorization: Bearer <token>`。响应为 JSON，错误体为 `{"error":"..."}`。
+
+| 方法和路径 | 请求与响应 |
+|---|---|
+| POST `/api/v1/accounts` | `{"username":"player","password":"password123"}`；201 返回 `account_id`、`username` |
+| POST `/api/v1/sessions` | 同上；200 返回 `account_id`、`username`、`token` |
+| GET / DELETE `/api/v1/session` | 查询账号 / 注销；注销成功返回 204 |
+| GET `/api/v1/home` | 返回 `characters`、`team`、`unlocked_stages`、`cleared_stages` 和 `active_battle` |
+| PUT `/api/v1/team` | `{"team":["local_character_1"]}`；返回更新后的 `team` |
+| POST `/api/v1/battles` | `{"stage_id":"local_stage_1"}`；201 返回战斗 `id`、`stage_id` 和开始时 `team` |
+| POST `/api/v1/battles/{id}/result` | `{"outcome":"win"}` 或 `{"outcome":"loss"}`；返回战斗标识、结果及更新后的解锁和通关列表 |
+
+一个账号同时只能有一场未结算战斗；主页返回其标识以便中断后恢复。同一结果可重复提交并返回原响应，不同结果返回 409。状态与账号保存在同一 SQLite 数据库中。结果由客户端提交，服务不验证战斗过程，不适用于不可信客户端或竞技场景。账号旧路径保留，与版本化路径使用同一状态。
+
+离线客户端声明包含主页响应的 `pp` 和 `bgno`，也包含主页及战斗等请求路径，但尚不足以确定完整请求、认证和响应行为；因此没有声称支持原版 APK，亦未开放猜测的旧接口。游戏内容、战斗规则及其余原版服务行为仍待核实。
