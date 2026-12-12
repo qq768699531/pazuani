@@ -4,6 +4,7 @@ import hmac
 import http.client
 import json
 import os
+import socket
 import tempfile
 import threading
 import unittest
@@ -127,6 +128,11 @@ class WireProtocolTest(unittest.TestCase):
                 self.assertIn("HTTP GET " + original_service.VERSION_PATH + " 404", logs.output[0])
                 self.assertIn("HTTP GET <other> 404", logs.output[1])
                 self.assertNotIn("secret", "".join(logs.output))
+                with self.assertLogs(level="INFO") as logs:
+                    with socket.create_connection(server.server_address, timeout=5) as connection:
+                        connection.sendall(b"GET / HTTP/9.9\r\n\r\n")
+                        self.assertTrue(connection.recv(4096))
+                self.assertIn("HTTP <other> <other> 505", logs.output[0])
             finally:
                 server.shutdown()
                 server.server_close()
