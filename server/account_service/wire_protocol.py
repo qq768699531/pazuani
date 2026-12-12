@@ -4,6 +4,8 @@ import base64
 import binascii
 import hashlib
 import hmac
+import json
+from urllib.parse import parse_qsl
 
 
 def transform(data, key):
@@ -39,6 +41,24 @@ def decode_request(data, signature, cipher_key, signature_key):
     if not isinstance(signature, str) or not signature.isascii() or not hmac.compare_digest(signature, expected):
         raise ValueError("invalid request signature")
     return plaintext
+
+
+def decode_signed_form(body, cipher_key, signature_key):
+    try:
+        fields = parse_qsl(
+            body.decode("utf-8"), keep_blank_values=True, strict_parsing=True,
+            encoding="utf-8", errors="strict", max_num_fields=2,
+        )
+        if len(fields) != 2 or {name for name, _ in fields} != {"data", "signature"}:
+            raise ValueError("invalid request form")
+        form = dict(fields)
+        payload = json.loads(decode_request(form["data"], form["signature"],
+                                            cipher_key, signature_key))
+        if not isinstance(payload, dict):
+            raise ValueError("invalid request data")
+        return payload
+    except (UnicodeError, RecursionError) as error:
+        raise ValueError("invalid request form") from error
 
 
 def encode_response(header, body, cipher_key, signature_key):

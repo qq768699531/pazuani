@@ -8,6 +8,7 @@ import socket
 import tempfile
 import threading
 import unittest
+from urllib.parse import urlencode
 
 import app
 import original_service
@@ -72,6 +73,26 @@ class WireProtocolTest(unittest.TestCase):
                 pass
             with self.assertRaises(ValueError):
                 original_service.load_config(settings)
+
+    def test_signed_form_requires_valid_data_and_signature(self):
+        cipher_key, signature_key = b"example-cipher", b"example-signature"
+        payload = '{"user_id":"1","device_id":"test","session_id":"session"}'
+        encrypted = base64.b64encode(
+            wire_protocol.transform(payload.encode("utf-8"), cipher_key)
+        ).decode("ascii")
+        signature = wire_protocol.sign(payload, signature_key)
+        form = urlencode({"data": encrypted, "signature": signature}).encode("ascii")
+        self.assertEqual(wire_protocol.decode_signed_form(form, cipher_key, signature_key),
+                         json.loads(payload))
+        for invalid in (
+            urlencode({"data": encrypted, "signature": "bad"}).encode("ascii"),
+            urlencode({"data": encrypted}).encode("ascii"),
+            urlencode([("data", encrypted), ("data", encrypted)]).encode("ascii"),
+            form + b"&extra=1",
+            b"data=%ff&signature=value",
+        ):
+            with self.assertRaises(ValueError):
+                wire_protocol.decode_signed_form(invalid, cipher_key, signature_key)
 
     def test_original_version_http_envelope(self):
         with tempfile.TemporaryDirectory() as directory:
