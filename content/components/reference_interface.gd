@@ -23,6 +23,14 @@ var exit_button: Button
 var loading_progress: LoadingProgress = LoadingProgress.new()
 
 func _ready() -> void:
+	if category == Category.PRE_LOGIN:
+		heading.hide()
+		boundary.hide()
+		$Margin/Body/Navigation.hide()
+		notice.hide()
+		for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+			$Margin.add_theme_constant_override(side, 0)
+		frame.focus_mode = Control.FOCUS_ALL
 	match category:
 		Category.PRE_LOGIN:
 			heading.text = "进入游戏前 · 登录"
@@ -40,7 +48,15 @@ func _ready() -> void:
 	_build_error_panel()
 	error_panel.visible = category != Category.HOME
 	_fit_reference()
-	catalog.grab_focus()
+	if category == Category.PRE_LOGIN:
+		frame.grab_focus()
+	else:
+		catalog.grab_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if category == Category.PRE_LOGIN and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_return_to_catalog()
 
 func _atlas(texture: Texture2D, region: Rect2) -> AtlasTexture:
 	var result := AtlasTexture.new()
@@ -153,7 +169,10 @@ func _toggle_error() -> void:
 func _retry_preview() -> void:
 	error_panel.hide()
 	notice.text = "本地演示：已关闭错误弹窗；未连接服务，也未完成登录。"
-	toggle.grab_focus()
+	if category == Category.PRE_LOGIN:
+		frame.grab_focus()
+	else:
+		toggle.grab_focus()
 
 func _return_to_catalog() -> void:
 	screen_requested.emit(&"framework_index")

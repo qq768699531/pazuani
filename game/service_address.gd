@@ -1,7 +1,7 @@
 class_name ServiceAddress
 extends RefCounted
 
-# 仅验证配置，不发起请求或认证玩家。
+# 验证服务地址；认证由新服务客户端处理。
 const SETTING: String = "network/service/base_url"
 const ENVIRONMENT: String = "PAZUANI_SERVER_URL"
 

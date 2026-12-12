@@ -13,6 +13,7 @@ extends AppScreen
 @onready var preview_first_play_button: Button = $MarginContainer/CenterContainer/Body/PreviewFirstPlayButton
 @onready var preview_game_button: Button = $MarginContainer/CenterContainer/Body/PreviewGameButton
 @onready var preview_home_button: Button = $MarginContainer/CenterContainer/Body/PreviewHomeButton
+@onready var account_debug_button: Button = $MarginContainer/CenterContainer/Body/AccountDebugButton
 @onready var boundary_label: Label = $MarginContainer/CenterContainer/Body/BoundaryNotice
 
 func _ready() -> void:
@@ -20,12 +21,14 @@ func _ready() -> void:
 	description_label.text = screen_description
 	game_icon_center.visible = is_catalog
 	catalog_button.visible = not is_catalog
+	account_debug_button.visible = is_catalog
 	preview_title_button.pressed.connect(_on_screen_selected.bind(&"pre_login"))
 	preview_first_play_button.hide()
 	preview_game_button.pressed.connect(_on_screen_selected.bind(&"secondary_interface"))
 	preview_home_button.pressed.connect(_on_screen_selected.bind(&"home"))
+	account_debug_button.pressed.connect(_on_screen_selected.bind(&"account_debug"))
 	catalog_button.pressed.connect(_on_screen_selected.bind(&"framework_index"))
-	boundary_label.text = "原作可见的通信加载层与错误弹窗已接入。\n登录和主页内容尚未完整观察；不联网，也不生成登录结果。"
+	boundary_label.text = "Preview only. New service accounts are separate from the original Mobage login."
 	resized.connect(_fit_body)
 	_fit_body()
 	preview_title_button.grab_focus()

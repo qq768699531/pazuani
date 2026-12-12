@@ -33,6 +33,10 @@ func _run() -> void:
 		var reference: ReferenceInterface = app.current_screen as ReferenceInterface
 		_check(reference != null and reference.category == route["category"], "category opens its separate scene")
 		_check(reference.canvas.scale.x > 0.0, "the reference is not collapsed")
+		_check(reference.find_child("AccountService", true, false) == null
+			and reference.find_child("Username", true, false) == null
+			and reference.find_child("MobageLogin", true, false) == null,
+			"unobserved account controls are absent from game previews")
 		_check(reference.boundary.text.contains("未") or reference.boundary.text.contains("不能"), "unknown original behavior stays labelled")
 		_check(reference.canvas.get_node("LoadingText") is TextureRect, "original loading art is integrated")
 		_check(reference.canvas.get_node("Mascot") is TextureRect, "original loading mascot is integrated")
@@ -47,7 +51,13 @@ func _run() -> void:
 			_check(button_atlas != null and button_atlas.atlas == ReferenceInterface.WindowAtlas \
 				and button_atlas.region == Rect2(252, 417, 248, 88), "retry button atlas region is preserved")
 		_check(reference.error_panel.visible == (reference.category != ReferenceInterface.Category.HOME), "home does not invent a successful initialization")
-		_check(root.gui_get_focus_owner() == reference.catalog, "a newly opened category restores developer navigation focus")
+		if reference.category == ReferenceInterface.Category.PRE_LOGIN:
+			_check(not reference.heading.visible and not reference.boundary.visible \
+				and not reference.notice.visible and not reference.catalog.is_visible_in_tree() \
+				and not reference.toggle.is_visible_in_tree(), "pre-login hides developer chrome")
+			_check(root.gui_get_focus_owner() == reference.frame, "pre-login keeps keyboard navigation available")
+		else:
+			_check(root.gui_get_focus_owner() == reference.catalog, "a newly opened category restores developer navigation focus")
 		var font: Font = reference.get_theme_default_font()
 		for character: String in ["通", "エ", "ネ", "接", "続", "電", "再", "試", "終", "リ"]:
 			_check(font.has_char(character.unicode_at(0)), "reference text has a packaged glyph")
@@ -60,12 +70,36 @@ func _run() -> void:
 		_check(not reference.error_panel.visible, "local retry changes only the visible preview")
 		_check(not reference.exit_button.get_global_rect().intersects(reference.retry_button.get_global_rect()), "reference buttons do not overlap")
 		_check(reference.notice.text.contains("未完成登录"), "retry never claims account authentication")
-		_check(root.gui_get_focus_owner() == reference.toggle, "hiding the error panel preserves keyboard navigation")
+		var expected_focus: Control = reference.frame if reference.category == ReferenceInterface.Category.PRE_LOGIN else reference.toggle
+		_check(root.gui_get_focus_owner() == expected_focus, "hiding the error panel preserves keyboard navigation")
 		reference.toggle.pressed.emit()
 		_check(reference.error_panel.visible, "the observed error layer can be inspected again")
 		reference.exit_button.pressed.emit()
 		await process_frame
 		_check(app.current_screen is FrameworkPreviewScreen, "local exit returns to the directory")
+	screen = app.current_screen as FrameworkPreviewScreen
+	screen.preview_title_button.pressed.emit()
+	await process_frame
+	var pre_login: ReferenceInterface = app.current_screen as ReferenceInterface
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	pre_login._unhandled_input(cancel)
+	await process_frame
+	_check(app.current_screen is FrameworkPreviewScreen, "back returns from the pre-login preview")
+	screen = app.current_screen as FrameworkPreviewScreen
+	screen.account_debug_button.pressed.emit()
+	await process_frame
+	var account_screen: AccountDebug = app.current_screen as AccountDebug
+	_check(account_screen != null, "account controls open on a separate developer page")
+	_check(account_screen.login_placeholder.account_state.status == AccountState.Status.UNCONFIRMED,
+		"Mobage state stays unconfirmed")
+	account_screen.mobage_button.pressed.emit()
+	_check(account_screen.login_placeholder.error_code == LoginPlaceholder.PROVIDER_UNAVAILABLE,
+		"Mobage remains unavailable")
+	account_screen.get_node("Margin/Body/Back").pressed.emit()
+	await process_frame
+	_check(app.current_screen is FrameworkPreviewScreen, "developer account page returns to directory")
 	await _check_layouts()
 	_finish()
 
@@ -75,7 +109,7 @@ func _check_layouts() -> void:
 		Vector2i(2560, 1080), Vector2i(1080, 2340),
 	]
 	for size: Vector2i in sizes:
-		for id: StringName in [&"framework_index", &"pre_login", &"home", &"secondary_interface"]:
+		for id: StringName in [&"framework_index", &"pre_login", &"home", &"secondary_interface", &"account_debug"]:
 			var viewport := SubViewport.new()
 			viewport.size = size
 			root.add_child(viewport)
