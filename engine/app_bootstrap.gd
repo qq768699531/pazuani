@@ -17,7 +17,7 @@ const CONTENT_SCENES: Dictionary[StringName, PackedScene] = {
 @onready var app_flow: AppFlow = $AppFlow
 @onready var screen_host: Control = $ScreenHost
 
-var current_screen: AppScreen
+var current_screen: Control
 
 func _ready() -> void:
 	app_flow.screen_requested.connect(_show_screen)
@@ -28,12 +28,20 @@ func _show_screen(screen_id: StringName) -> void:
 		push_error("Unknown framework preview screen: " + String(screen_id))
 		return
 
-	var next_screen: AppScreen = CONTENT_SCENES[screen_id].instantiate() as AppScreen
+	var scene_root: Node = CONTENT_SCENES[screen_id].instantiate()
+	var next_screen: Control = scene_root as Control
 	if next_screen == null:
-		push_error("Content scene is not an AppScreen: " + String(screen_id))
+		push_error("Content scene root is not a Control: " + String(screen_id))
+		scene_root.free()
 		return
 
-	next_screen.screen_requested.connect(app_flow.request_screen)
+	var screen_navigation: AppScreen = next_screen.get_node_or_null("AppScreen") as AppScreen
+	if screen_navigation == null:
+		push_error("Content scene is missing its AppScreen component: " + String(screen_id))
+		next_screen.free()
+		return
+
+	screen_navigation.screen_requested.connect(app_flow.request_screen)
 	if is_instance_valid(current_screen):
 		screen_host.remove_child(current_screen)
 		current_screen.queue_free()

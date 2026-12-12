@@ -1,5 +1,5 @@
 class_name AccountDebug
-extends AppScreen
+extends Control
 
 @onready var account_username: LineEdit = $Margin/Body/Username
 @onready var account_password: LineEdit = $Margin/Body/Password
@@ -10,6 +10,7 @@ extends AppScreen
 @onready var notice: Label = $Margin/Body/Notice
 @onready var account_service: AccountService = $AccountService
 @onready var login_placeholder: LoginPlaceholder = $LoginPlaceholder
+@onready var screen_navigation: AppScreen = $AppScreen
 
 func _ready() -> void:
 	register_button.pressed.connect(_submit_account.bind(&"register"))
@@ -73,4 +74,4 @@ func _on_mobage_finished(_result: StringName) -> void:
 	notice.text = "Mobage is not implemented. Account state is unconfirmed."
 
 func _return_to_catalog() -> void:
-	screen_requested.emit(&"framework_index")
+	screen_navigation.screen_requested.emit(&"framework_index")
