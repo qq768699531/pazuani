@@ -1,5 +1,5 @@
 class_name FrameworkPreviewScreen
-extends AppScreen
+extends Control
 
 @export var screen_title: String = "界面框架预览"
 @export_multiline var screen_description: String = ""
@@ -15,6 +15,7 @@ extends AppScreen
 @onready var preview_home_button: Button = $MarginContainer/CenterContainer/Body/PreviewHomeButton
 @onready var account_debug_button: Button = $MarginContainer/CenterContainer/Body/AccountDebugButton
 @onready var boundary_label: Label = $MarginContainer/CenterContainer/Body/BoundaryNotice
+@onready var screen_navigation: AppScreen = $AppScreen
 
 func _ready() -> void:
 	title_label.text = screen_title
@@ -38,4 +39,4 @@ func _fit_body() -> void:
 	body.custom_minimum_size.x = minf(560.0, maxf(0.0, size.x - 96.0))
 
 func _on_screen_selected(screen_id: StringName) -> void:
-	screen_requested.emit(screen_id)
+	screen_navigation.screen_requested.emit(screen_id)

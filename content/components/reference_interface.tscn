@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://content/components/reference_interface.gd" id="1"]
 [ext_resource type="Theme" path="res://content/fonts/framework_ui_theme.tres" id="2"]
+[ext_resource type="Script" path="res://content/components/app_screen.gd" id="3"]
 
 [node name="ReferenceInterface" type="Control"]
 layout_mode = 3
@@ -12,6 +13,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
+
+[node name="AppScreen" type="Node" parent="."]
+script = ExtResource("3")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1

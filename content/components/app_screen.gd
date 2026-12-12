@@ -1,4 +1,4 @@
 class_name AppScreen
-extends Control
+extends Node
 
 signal screen_requested(screen_id: StringName)
