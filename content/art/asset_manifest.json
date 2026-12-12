@@ -70,6 +70,17 @@
           "in_engine_reviewed": true,
           "technical_checks_passed": true
         }
+      },
+      {
+        "id": "communication-error-font",
+        "role": "Font used for the communication error message and button labels.",
+        "path": "content/fonts/NotoSansSC-UI-Subset.ttf",
+        "status": "integrated",
+        "source": {
+          "kind": "third-party-font",
+          "creator": "Adobe",
+          "license": "SIL Open Font License 1.1; see content/fonts/OFL.txt."
+        }
       }
   ]
 }
