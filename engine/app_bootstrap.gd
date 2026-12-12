@@ -9,6 +9,7 @@ const CONTENT_SCENES: Dictionary[StringName, PackedScene] = {
 	&"framework_game": preload("res://content/screens/framework_game.tscn"),
 	&"framework_home": preload("res://content/screens/framework_home.tscn"),
 	&"pre_login": preload("res://content/screens/pre_login.tscn"),
+	&"account_debug": preload("res://content/screens/account_debug.tscn"),
 	&"home": preload("res://content/screens/home.tscn"),
 	&"secondary_interface": preload("res://content/screens/secondary_interface.tscn"),
 }

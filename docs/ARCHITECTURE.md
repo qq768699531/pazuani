@@ -7,6 +7,8 @@
 - 使用 Godot 原生机制；不推定原版规则、场景转场或服务契约，仅使用已确认授权的素材。
 - Godot 4.7.2 是当前框架基线，不代表全游戏移植完成。
 
-服务器：设置 `PAZUANI_LISTEN_URL` 后运行 `godot --headless --path . --script res://server/main.gd`；追加 `-- --check` 可在成功绑定后退出。监听 URL 必须是带显式端口的本机 IP，例如本地 `http://127.0.0.1:8080` 或云端 `http://0.0.0.0:8080`，不能用公网域名。当前只接受并关闭连接，不实现 HTTP、游戏协议或 TLS；未来 HTTPS 需由反向代理终止 TLS。
+独立账号服务使用 Python 标准库，在 `server\account_service` 中设置 `PAZUANI_LISTEN_URL` 和 `PAZUANI_ACCOUNT_DB` 后运行 `python app.py`；测试运行 `python -m unittest discover -s tests`。监听 URL 必须是带显式端口、不含路径的 IP，例如 `http://127.0.0.1:8080` 或 `http://0.0.0.0:8080`；数据库路径必须显式指定。服务没有内置 TLS 或登录限流，云端运行必须由反向代理提供 HTTPS 和登录限流，并通过防火墙禁止直接访问后端 HTTP 端口；数据库文件也需要限制访问。
 
-客户端：通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 配置 HTTP/HTTPS 访问 URL，环境变量优先，空值表示未配置。当前只验证配置，不发起请求；协议、认证与权威状态尚未确认。
+客户端：通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 配置服务完整 URL，环境变量优先，空值表示未配置。开发目录内的独立测试页支持注册、密码登录及退出；这些控件不属于已观察的游戏画面。账号名为 3–32 位 ASCII 字母、数字或下划线，密码为 8–128 个字符。服务端持久化账号及 24 小时会话，测试页只在内存中保存会话，不自动登录；远程服务 URL 必须使用 HTTPS。
+
+此账号服务和接口是新建契约，不代表原版协议；Mobage 入口仍是占位，不发起请求。原版授权流程、凭据、回调和会话尚无匹配版本的完整证据。旧 Godot TCP 骨架不提供账号服务。
