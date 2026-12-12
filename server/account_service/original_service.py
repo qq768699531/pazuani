@@ -1,18 +1,23 @@
 """已核实的原版请求；未核实的接口不在此伪造。"""
 
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import wire_protocol
 
 
 VERSION_PATH = "/~app03/v63000/request_app_version.php"
+SAVE_CHECK_PATH = "/~app03/v63000/request_savedata_check.php"
+SAVE_CREATE_PATH = "/~app03/v63000/request_savedata_create.php"
+TEST_SESSION = {"user_id": "1", "session_id": "pazuani-local-session-1"}
 REQUEST_PATHS = frozenset({
     VERSION_PATH,
     "/~app03/v63000/request_temporary_credential.php",
     "/~app03/v63000/request_token_credential.php",
-    "/~app03/v63000/request_savedata_check.php",
-    "/~app03/v63000/request_savedata_create.php",
+    SAVE_CHECK_PATH,
+    SAVE_CREATE_PATH,
     "/~app03/v63000/request_mypage.php",
 })
 
@@ -35,8 +40,44 @@ def load_config(environ):
     return cipher_key, signature_key, version
 
 
-def version_response(config):
-    cipher_key, signature_key, version = config
+def response(config, data):
+    cipher_key, signature_key, _ = config
     header = '{"id":0,"statusCode":200,"description":"","bCompress":false}'
-    body = json.dumps({"app_version": version}, separators=(",", ":"))
+    body = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
     return wire_protocol.encode_response(header, body, cipher_key, signature_key).encode("ascii")
+
+
+def version_response(config):
+    return response(config, {"app_version": config[2]})
+
+
+def initialize_test_saves(db):
+    with closing(sqlite3.connect(db, timeout=10)) as connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS original_test_saves ("
+            "user_id TEXT PRIMARY KEY, character_id INTEGER NOT NULL)"
+        )
+        connection.commit()
+
+
+def test_save_request(db, path, payload):
+    user_id = payload.get("user_id")
+    if not isinstance(user_id, str) or not user_id or len(user_id.encode("utf-8")) > 256:
+        raise ValueError("invalid user identifier")
+    with closing(sqlite3.connect(db, timeout=10)) as connection:
+        if path == SAVE_CREATE_PATH:
+            character_id = payload.get("character_id")
+            invite_code = payload.get("inviteCode")
+            if (type(character_id) is not int or not -(2 ** 31) <= character_id < 2 ** 31
+                    or not isinstance(invite_code, str)):
+                raise ValueError("invalid save request")
+            connection.execute(
+                "INSERT INTO original_test_saves (user_id, character_id) VALUES (?, ?) "
+                "ON CONFLICT(user_id) DO NOTHING", (user_id, character_id)
+            )
+            connection.commit()
+            return {}
+        row = connection.execute(
+            "SELECT 1 FROM original_test_saves WHERE user_id = ?", (user_id,)
+        ).fetchone()
+        return {"result": 1 if row else 0}

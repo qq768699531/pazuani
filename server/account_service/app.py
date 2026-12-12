@@ -16,6 +16,7 @@ import accounts
 import game_state
 import local_identity
 import original_service
+import wire_protocol
 from config import game_origins, parse_config
 
 
@@ -24,22 +25,31 @@ USERNAME = re.compile(r"[A-Za-z0-9_]{3,32}\Z", re.ASCII)
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 
 
+def original_test_address(address):
+    return address == ("127.0.0.1", 53164)
+
+
 class AccountServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, address, db, origins=(), seed=None, original_config=None,
-                 local_identity_enabled=False):
+                 local_identity_enabled=False, original_test_enabled=False):
         self.db = db
         self.origins = tuple(origins)
         self.seed = seed
         self.original_config = original_config
         self.local_identity_enabled = local_identity_enabled
+        self.original_test_enabled = original_test_enabled
         if local_identity_enabled and not ipaddress.ip_address(address[0]).is_loopback:
             raise ValueError("local identity requires a loopback listener")
+        if original_test_enabled and not original_test_address(address):
+            raise ValueError("original test mode requires 127.0.0.1:53164")
         accounts.initialize_db(db)
         game_state.initialize_db(db)
         if local_identity_enabled:
             local_identity.initialize_db(db)
+        if original_test_enabled:
+            original_service.initialize_test_saves(db)
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, AccountHandler)
@@ -132,6 +142,9 @@ class AccountHandler(BaseHTTPRequestHandler):
         return hashlib.sha256(token.encode("ascii")).digest() if TOKEN.fullmatch(token) else None
 
     def do_POST(self):
+        if self.path in (original_service.SAVE_CHECK_PATH, original_service.SAVE_CREATE_PATH):
+            self.original_save_request()
+            return
         if self.path in ("/local/identities", "/local/identities/verify",
                          "/local/sessions", "/local/sessions/verify",
                          "/local/sessions/revoke"):
@@ -168,15 +181,11 @@ class AccountHandler(BaseHTTPRequestHandler):
             logging.error("Account database error: %s", type(error).__name__)
             self.respond(500, {"error": "service unavailable"})
 
-    def local_identity_request(self):
-        if not self.server.local_identity_enabled:
-            self.respond(404, {"error": "not found"})
-            return
+    def local_access(self):
         hosts = self.headers.get_all("Host", [])
         if (not ipaddress.ip_address(self.client_address[0]).is_loopback
                 or self.headers.get_all("Origin") or len(hosts) != 1):
-            self.respond(403, {"error": "local access required"})
-            return
+            return 403
         try:
             host = urlsplit("http://" + hosts[0])
             if (not host.hostname or host.username is not None or host.password is not None
@@ -185,6 +194,19 @@ class AccountHandler(BaseHTTPRequestHandler):
                     or (host.hostname != "localhost"
                         and not ipaddress.ip_address(host.hostname).is_loopback)):
                 raise ValueError
+            return None
+        except ValueError:
+            return 400
+
+    def local_identity_request(self):
+        if not self.server.local_identity_enabled:
+            self.respond(404, {"error": "not found"})
+            return
+        access_error = self.local_access()
+        if access_error:
+            self.respond(access_error, {"error": "local access required"})
+            return
+        try:
             data = self.json_body()
             if self.path == "/local/identities":
                 if set(data) != {"device_id"}:
@@ -225,6 +247,40 @@ class AccountHandler(BaseHTTPRequestHandler):
             logging.error("Local identity database error: %s", type(error).__name__)
             self.respond(500, {"error": "service unavailable"})
 
+    def original_save_request(self):
+        if not self.server.original_test_enabled:
+            self.respond(404, {"error": "not found"})
+            return
+        access_error = self.local_access()
+        if access_error:
+            self.respond(access_error, {"error": "local access required"})
+            return
+        if self.server.original_config is None:
+            self.respond(503, {"error": "original service not configured"})
+            return
+        try:
+            lengths = self.headers.get_all("Content-Length", [])
+            content_types = self.headers.get_all("Content-Type", [])
+            if (self.headers.get_all("Transfer-Encoding") or len(lengths) != 1
+                    or not re.fullmatch(r"[0-9]{1,10}", lengths[0])
+                    or int(lengths[0]) > MAX_BODY or len(content_types) != 1
+                    or content_types[0].split(";", 1)[0].strip().lower()
+                    != "application/x-www-form-urlencoded"):
+                raise ValueError("invalid request form")
+            length = int(lengths[0])
+            body = self.rfile.read(length)
+            if len(body) != length:
+                raise ValueError("invalid request form")
+            config = self.server.original_config
+            payload = wire_protocol.decode_signed_form(body, config[0], config[1])
+            data = original_service.test_save_request(self.server.db, self.path, payload)
+            self.original_response(original_service.response(config, data))
+        except (ValueError, UnicodeError):
+            self.respond(400, {"error": "invalid request"})
+        except sqlite3.Error as error:
+            logging.error("Original test save database error: %s", type(error).__name__)
+            self.respond(500, {"error": "service unavailable"})
+
     def session_request(self, revoke):
         token_hash = self.bearer()
         if token_hash is None:
@@ -245,25 +301,36 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_GET(self):
-        if self.path == original_service.VERSION_PATH:
+        if self.path == "/local/test-session":
+            if not self.server.original_test_enabled:
+                self.respond(404, {"error": "not found"})
+                return
+            access_error = self.local_access()
+            if access_error:
+                self.respond(access_error, {"error": "local access required"})
+                return
+            self.respond(200, original_service.TEST_SESSION)
+        elif self.path == original_service.VERSION_PATH:
             if self.server.original_config is None:
                 self.respond(503, {"error": "original service not configured"})
                 return
-            body = original_service.version_response(self.server.original_config)
-            self.send_response(200)
-            self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Connection", "close")
-            self.end_headers()
-            self.wfile.write(body)
-            self.close_connection = True
+            self.original_response(original_service.version_response(self.server.original_config))
         elif self.path == "/api/v1/home":
             self.game_request("home")
         elif self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
         else:
             self.session_request(False)
+
+    def original_response(self, body):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(body)
+        self.close_connection = True
 
     def do_PUT(self):
         if self.path == "/api/v1/team":
@@ -340,8 +407,12 @@ def main():
     local_mode = os.environ.get("PAZUANI_LOCAL_IDENTITY", "0")
     if local_mode not in ("0", "1"):
         raise ValueError("PAZUANI_LOCAL_IDENTITY must be 0 or 1")
+    original_test = os.environ.get("PAZUANI_ORIGINAL_LOCAL_TEST", "0")
+    if original_test not in ("0", "1"):
+        raise ValueError("PAZUANI_ORIGINAL_LOCAL_TEST must be 0 or 1")
     server = AccountServer((host, port), db, game_origins(os.environ), seed,
-                           original_config, local_identity_enabled=local_mode == "1")
+                           original_config, local_identity_enabled=local_mode == "1",
+                           original_test_enabled=original_test == "1")
     logging.info("Account service listening on %s:%d", host, port)
     try:
         server.serve_forever()

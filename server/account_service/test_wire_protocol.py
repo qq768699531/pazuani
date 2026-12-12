@@ -9,6 +9,7 @@ import tempfile
 import threading
 import unittest
 from urllib.parse import urlencode
+from unittest import mock
 
 import app
 import original_service
@@ -158,6 +159,88 @@ class WireProtocolTest(unittest.TestCase):
                 server.shutdown()
                 server.server_close()
                 thread.join()
+
+    def test_original_test_saves_require_explicit_loopback_mode(self):
+        config = (b"test-cipher", b"test-signature", 63000)
+        with tempfile.TemporaryDirectory() as directory:
+            db = os.path.join(directory, "db.sqlite")
+            for address in (("0.0.0.0", 53164), ("127.0.0.1", 0), ("127.0.0.1", 53165)):
+                with self.assertRaises(ValueError):
+                    app.AccountServer(address, db, original_config=config, original_test_enabled=True)
+            self.assertTrue(app.original_test_address(("127.0.0.1", 53164)))
+            with mock.patch.object(app, "original_test_address", return_value=True):
+                server = app.AccountServer(("127.0.0.1", 0), db, original_config=config,
+                                           original_test_enabled=True)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+
+            def request(path, data, headers=None, signed=True):
+                payload = json.dumps(data, separators=(",", ":"))
+                encrypted = base64.b64encode(
+                    wire_protocol.transform(payload.encode(), config[0])
+                ).decode("ascii")
+                signature = wire_protocol.sign(payload, config[1]) if signed else "invalid"
+                body = urlencode({"data": encrypted, "signature": signature})
+                request_headers = {"Content-Type": "application/x-www-form-urlencoded"}
+                request_headers.update(headers or {})
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("POST", path, body, request_headers)
+                response = connection.getresponse()
+                status, content = response.status, response.read()
+                connection.close()
+                if status != 200:
+                    return status, json.loads(content)
+                plaintext = wire_protocol.transform(base64.b64decode(content), config[0]).decode()
+                actual_signature, header, result = plaintext.split("\n", 2)
+                self.assertEqual(actual_signature, wire_protocol.sign(header + "\n" + result, config[1]))
+                self.assertEqual(json.loads(header)["id"], 0)
+                return status, json.loads(result)
+
+            try:
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", "/local/test-session")
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                session = json.loads(response.read())
+                connection.close()
+                self.assertEqual(session, {"user_id": "1", "session_id": "pazuani-local-session-1"})
+                claim = {**session, "device_id": "test"}
+                self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim),
+                                 (200, {"result": 0}))
+                create = {**claim, "character_id": 123, "inviteCode": ""}
+                self.assertEqual(request(original_service.SAVE_CREATE_PATH, create), (200, {}))
+                self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim),
+                                 (200, {"result": 1}))
+                self.assertEqual(request(original_service.SAVE_CHECK_PATH,
+                                         {**claim, "user_id": "2"}), (200, {"result": 0}))
+                self.assertEqual(request(original_service.SAVE_CREATE_PATH,
+                                         {**create, "character_id": True})[0], 400)
+                self.assertEqual(request(original_service.SAVE_CREATE_PATH, create, signed=False)[0],
+                                 400)
+                self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim,
+                                         {"Origin": "https://example.test"})[0], 403)
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", "/local/test-session",
+                                   headers={"Origin": "https://example.test"})
+                response = connection.getresponse()
+                self.assertEqual(response.status, 403)
+                response.read()
+                connection.close()
+                server.original_test_enabled = False
+                self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim)[0], 404)
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", "/local/test-session")
+                response = connection.getresponse()
+                self.assertEqual(response.status, 404)
+                response.read()
+                connection.close()
+                server.original_test_enabled = True
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+            self.assertEqual(original_service.test_save_request(
+                db, original_service.SAVE_CHECK_PATH, {"user_id": "1"}), {"result": 1})
 
 
 if __name__ == "__main__":
