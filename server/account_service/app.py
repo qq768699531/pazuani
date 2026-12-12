@@ -143,7 +143,8 @@ class AccountHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path in (original_service.SAVE_CHECK_PATH, original_service.SAVE_CREATE_PATH,
-                         original_service.TOKEN_CREDENTIAL_PATH):
+                         original_service.TOKEN_CREDENTIAL_PATH,
+                         original_service.ROOT_FLAG_UPDATE_PATH):
             self.original_test_post()
             return
         if self.path in ("/local/identities", "/local/identities/verify",
@@ -284,6 +285,8 @@ class AccountHandler(BaseHTTPRequestHandler):
                            for name in ("verifier", "session_id", "user_id", "device_id")):
                     raise ValueError("invalid test session request")
                 data = {"session_id": original_service.TEST_SESSION["session_id"]}
+            elif self.path == original_service.ROOT_FLAG_UPDATE_PATH:
+                data = {}
             else:
                 data = original_service.test_save_request(self.server.db, self.path, payload)
             self.original_response(original_service.response(config, data))

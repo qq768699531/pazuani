@@ -225,6 +225,9 @@ class WireProtocolTest(unittest.TestCase):
                                          {**claim, "verifier": None})[0], 400)
                 self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH,
                                          token_request, signed=False)[0], 400)
+                self.assertEqual(request(original_service.ROOT_FLAG_UPDATE_PATH, claim), (200, {}))
+                self.assertEqual(request(original_service.ROOT_FLAG_UPDATE_PATH,
+                                         claim, signed=False)[0], 400)
                 self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH, token_request,
                                          {"Origin": "https://example.test"})[0], 403)
                 self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim),
@@ -252,6 +255,7 @@ class WireProtocolTest(unittest.TestCase):
                 self.assertEqual(request(original_service.SAVE_CHECK_PATH, claim)[0], 404)
                 self.assertEqual(request(original_service.TOKEN_CREDENTIAL_PATH, token_request)[0],
                                  404)
+                self.assertEqual(request(original_service.ROOT_FLAG_UPDATE_PATH, claim)[0], 404)
                 connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                 connection.request("GET", original_service.TEMPORARY_CREDENTIAL_PATH)
                 response = connection.getresponse()
