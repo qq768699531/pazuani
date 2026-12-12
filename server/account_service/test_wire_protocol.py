@@ -1,6 +1,15 @@
 import base64
+import hashlib
+import hmac
+import http.client
+import json
+import os
+import tempfile
+import threading
 import unittest
 
+import app
+import original_service
 import wire_protocol
 
 
@@ -36,6 +45,70 @@ class WireProtocolTest(unittest.TestCase):
             wire_protocol.decode_request("!", signature, cipher_key, signature_key)
         with self.assertRaises(ValueError):
             wire_protocol.encode_response("bad\nheader", body, cipher_key, signature_key)
+
+    def test_original_config_requires_all_values_and_nonempty_keys(self):
+        self.assertIsNone(original_service.load_config({}))
+        with tempfile.TemporaryDirectory() as directory:
+            cipher = os.path.join(directory, "cipher")
+            signature = os.path.join(directory, "signature")
+            with open(cipher, "wb") as file:
+                file.write(b"cipher")
+            with open(signature, "wb") as file:
+                file.write(b"signature")
+            settings = {
+                "PAZUANI_ORIGINAL_CIPHER_KEY_FILE": cipher,
+                "PAZUANI_ORIGINAL_SIGNATURE_KEY_FILE": signature,
+                "PAZUANI_ORIGINAL_APP_VERSION": "63000",
+            }
+            self.assertEqual(original_service.load_config(settings), (b"cipher", b"signature", 63000))
+            for name in settings:
+                with self.assertRaises(ValueError):
+                    original_service.load_config({**settings, name: ""})
+            for value in ("0", "-1", "2147483648", "invalid"):
+                with self.assertRaises(ValueError):
+                    original_service.load_config({**settings, "PAZUANI_ORIGINAL_APP_VERSION": value})
+            with open(cipher, "wb"):
+                pass
+            with self.assertRaises(ValueError):
+                original_service.load_config(settings)
+
+    def test_original_version_http_envelope(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = (b"test-cipher", b"test-signature", 63000)
+            server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"),
+                                       original_config=config)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", original_service.VERSION_PATH)
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                encrypted = base64.b64decode(response.read(), validate=True)
+                connection.close()
+
+                plaintext = wire_protocol.transform(encrypted, config[0]).decode("utf-8")
+                signature, header, body = plaintext.split("\n", 2)
+                digest = hmac.new(config[1], (header + "\n" + body).encode(), hashlib.sha1).digest()
+                self.assertEqual(signature, base64.b64encode(digest).decode())
+                self.assertEqual(json.loads(header),
+                                 {"id": 0, "statusCode": 200, "description": "", "bCompress": False})
+                self.assertEqual(json.loads(body), {"app_version": 63000})
+
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("POST", original_service.VERSION_PATH)
+                self.assertEqual(connection.getresponse().status, 404)
+                connection.close()
+
+                server.original_config = None
+                connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                connection.request("GET", original_service.VERSION_PATH)
+                self.assertEqual(connection.getresponse().status, 503)
+                connection.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
 
 
 if __name__ == "__main__":

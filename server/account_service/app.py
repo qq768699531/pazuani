@@ -1,4 +1,4 @@
-"""独立账号服务；此接口是新协议，并非原服务器或 Mobage 协议。"""
+"""独立服务：账号原型与已核实的原版请求。"""
 
 import hashlib
 import json
@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import accounts
 import game_state
+import original_service
 from config import game_origins, parse_config
 
 
@@ -23,10 +24,11 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 class AccountServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, db, origins=(), seed=None):
+    def __init__(self, address, db, origins=(), seed=None, original_config=None):
         self.db = db
         self.origins = tuple(origins)
         self.seed = seed
+        self.original_config = original_config
         accounts.initialize_db(db)
         game_state.initialize_db(db)
         if ":" in address[0]:
@@ -162,7 +164,20 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_GET(self):
-        if self.path == "/api/v1/home":
+        if self.path == original_service.VERSION_PATH:
+            if self.server.original_config is None:
+                self.respond(503, {"error": "original service not configured"})
+                return
+            body = original_service.version_response(self.server.original_config)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(body)
+            self.close_connection = True
+        elif self.path == "/api/v1/home":
             self.game_request("home")
         elif self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
@@ -240,7 +255,8 @@ def main():
     # 非回环部署必须通过本地反向代理提供 HTTPS；本服务本身不终止 TLS。
     seed_path = os.environ.get("PAZUANI_GAME_SEED")
     seed = game_state.load_seed(seed_path) if seed_path else None
-    server = AccountServer((host, port), db, game_origins(os.environ), seed)
+    original_config = original_service.load_config(os.environ)
+    server = AccountServer((host, port), db, game_origins(os.environ), seed, original_config)
     logging.info("Account service listening on %s:%d", host, port)
     try:
         server.serve_forever()
