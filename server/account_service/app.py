@@ -101,7 +101,8 @@ class AccountServer(ThreadingHTTPServer):
         diagnostic_path = os.environ.get("PAZUANI_LOCAL_DIAGNOSTIC_LOG")
         if diagnostic_path:
             path = Path(diagnostic_path)
-            if not original_test_enabled or not path.is_absolute():
+            if (not original_test_enabled or not ipaddress.ip_address(address[0]).is_loopback
+                    or not path.is_absolute()):
                 raise ValueError("diagnostic log requires local test mode and an absolute path")
             path = path.resolve(strict=True)
             repository = Path(__file__).resolve().parents[2]

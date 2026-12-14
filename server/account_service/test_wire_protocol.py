@@ -414,6 +414,70 @@ class WireProtocolTest(unittest.TestCase):
                     app.AccountServer(("127.0.0.1", 0), "unused.sqlite",
                                       original_test_enabled=True)
 
+    def test_diagnostics_are_opt_in_and_isolated_from_access_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            db = os.path.join(directory, "db.sqlite")
+            with mock.patch.dict(os.environ, {}, clear=True):
+                server = app.AccountServer(("127.0.0.1", 0), db)
+                self.assertIsNone(server.diagnostic_stream)
+                server.server_close()
+            with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": diagnostic}, clear=True):
+                with mock.patch.object(app, "original_test_address", return_value=True):
+                    server = app.AccountServer(("127.0.0.1", 0), db, original_test_enabled=True)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                with self.assertLogs(level="INFO") as logs:
+                    connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                    connection.request("POST", "/unknown?secret=query", body=b"secret-body",
+                                       headers={"Authorization": "example-credential"})
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 404)
+                    response.read()
+                    connection.close()
+                self.assertNotIn("secret", logs.output[0])
+                self.assertNotIn("credential", logs.output[0])
+                with open(diagnostic, encoding="utf-8") as file:
+                    record = json.loads(file.readline())
+                self.assertEqual(record["target"], "/unknown?secret=query")
+                self.assertIn(["Authorization", "example-credential"], record["headers"])
+                self.assertEqual(base64.b64decode(record["body_base64"]), b"secret-body")
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+            self.assertTrue(server.diagnostic_stream.closed)
+
+    def test_diagnostics_reject_nonlocal_or_repository_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            for value, local in ((diagnostic, False), ("relative.log", True), (app.__file__, True)):
+                with self.subTest(value=value, local=local):
+                    with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": value}, clear=True):
+                        with mock.patch.object(app, "original_test_address", return_value=True):
+                            with self.assertRaises(ValueError):
+                                app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"),
+                                                  original_test_enabled=local)
+
+    def test_diagnostics_allow_runtime_beside_deployed_server(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = os.path.join(directory, "server", "account_service", "app.py")
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            with (mock.patch.object(app, "__file__", source),
+                  mock.patch.object(app, "original_test_address", return_value=True),
+                  mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": diagnostic}, clear=True)):
+                server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"),
+                                           original_test_enabled=True)
+                server.server_close()
+            self.assertTrue(server.diagnostic_stream.closed)
+
     def test_unknown_routes_are_not_found(self):
         config = (b"test-cipher", b"test-signature", 63000)
         path = "/~app03/v63000/request_CharaParameter.php"

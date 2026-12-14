@@ -11,6 +11,25 @@ import resource_server
 
 
 class ResourceServerTests(unittest.TestCase):
+    def test_launcher_initializes_real_server_with_configured_runtime(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            (runtime / "UI").mkdir()
+            (runtime / "UI" / "sample.assetbundle").write_bytes(b"resource")
+            for name in ("AssetList.txt", "AssetListTutorial.txt"):
+                (runtime / name).write_text("0,UI/sample,1,\n", encoding="ascii")
+            for name in ("original-cipher.key", "original-signature.key"):
+                (runtime / name).write_bytes(b"test-key")
+            (runtime / "resource-root.txt").write_text(str(runtime), encoding="utf-8")
+            (runtime / "resource-candidate-0.sqlite").touch()
+            settings = {"PAZUANI_SERVER_RUNTIME": str(runtime), "PAZUANI_SERVER_PORT": "0"}
+            with (mock.patch.dict(os.environ, settings, clear=True),
+                  mock.patch.object(app, "original_test_address"),
+                  mock.patch.object(app.AccountServer, "serve_forever") as serve,
+                  mock.patch.object(resource_server.logging, "basicConfig")):
+                resource_server.main()
+            serve.assert_called_once()
+
     def test_launcher_uses_configured_runtime_and_closes_server(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Path(directory)
