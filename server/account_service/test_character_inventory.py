@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import character_inventory as inventory
+import local_character_collection
 
 
 class CharacterInventoryTests(unittest.TestCase):
@@ -45,6 +46,20 @@ class CharacterInventoryTests(unittest.TestCase):
         self.assertIsNone(inventory.grant(self.db, "missing", first))
         with self.assertRaises(sqlite3.IntegrityError):
             inventory.grant(self.db, "a", first)
+
+    def test_local_collection_uses_distinct_owned_character_parameters(self):
+        first = self.character(7, 1)
+        inventory.grant(self.db, "a", first)
+        inventory.grant(self.db, "a", self.character(7, 2))
+        inventory.grant(self.db, "a", self.character(9, 1))
+        inventory.grant(self.db, "b", self.character(10, 1))
+        result = local_character_collection.from_stock(inventory.stock(self.db, "a"))
+        self.assertEqual([entry["collection_no"] for entry in result["chara_array"]], [7, 9])
+        self.assertEqual(result["chara_array"][0]["param"], first["param"])
+        self.assertTrue(all(entry["got_flag"] and entry["find_flag"]
+                            for entry in result["chara_array"]))
+        self.assertEqual(local_character_collection.from_stock({"stock_array": []}),
+                         {"chara_array": []})
 
     def test_test_starter_bootstrap_is_atomic_and_does_not_replace_state(self):
         starter = self.character(1, 0)

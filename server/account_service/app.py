@@ -24,6 +24,7 @@ import character_formation_protocol
 import character_inventory
 import evolution_inventory
 import game_state
+import local_character_collection
 import local_identity
 import local_gacha
 import mail
@@ -545,6 +546,23 @@ class AccountHandler(BaseHTTPRequestHandler):
                     self.respond(404, {"error": "character detail unavailable"})
                     return
                 logging.warning("Character details use synthetic local test data")
+            elif self.path == service.CHARACTER_COLLECTION_PATH:
+                user_id = service.test_user_id(payload)
+                character_id = save_storage.supported_character(self.server.db, user_id)
+                if character_id is None:
+                    self.respond(409, {"error": "save unavailable"})
+                    return
+                if not self.server.character_inventory_test:
+                    self.respond(503, {"error": "character inventory test not enabled"})
+                    return
+                if not self.prepare_test_inventory(user_id, character_id):
+                    return
+                stock = character_inventory.stock(self.server.db, user_id)
+                if stock is None:
+                    self.respond(409, {"error": "save unavailable"})
+                    return
+                data = local_character_collection.from_stock(stock)
+                logging.warning("Character collection uses synthetic local test rules")
             elif self.path in (service.GACHA_PARAM_PATH, service.FRIEND_GACHA_PATH):
                 user_id = service.test_user_id(payload)
                 character_id = save_storage.supported_character(self.server.db, user_id)

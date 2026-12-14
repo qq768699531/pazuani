@@ -11,6 +11,8 @@ import tempfile
 import threading
 import unittest
 from contextlib import closing
+from email.message import Message
+from types import SimpleNamespace
 from urllib.parse import urlencode
 from unittest import mock
 
@@ -293,6 +295,60 @@ class WireProtocolTest(unittest.TestCase):
         with self.assertLogs(level="INFO") as logs:
             handler.log_request(404)
         self.assertIn("status=404 handler=original_test", logs.output[0])
+
+    def test_local_character_collection_signed_request(self):
+        config = (b"example-cipher", b"example-signature", 63000)
+        with tempfile.TemporaryDirectory() as directory:
+            db = os.path.join(directory, "collection.sqlite")
+            save_storage.initialize(db)
+            character_inventory.initialize(db)
+            service.test_save_request(db, service.SAVE_CREATE_PATH,
+                                      {"user_id": "1", "character_id": 7, "inviteCode": ""})
+            character = {"char_id": 7, "serial_no": 0, "lv": 1, "exp": 0,
+                         "param": {"em_id": 7, "model_id": 7, "em_name": "Local test"}}
+            character_inventory.bootstrap_test_character(db, "1", character)
+
+            def request(payload, signature_override=None, inventory_enabled=True):
+                plaintext = json.dumps(payload, separators=(",", ":"))
+                encoded = base64.b64encode(
+                    wire_protocol.transform(plaintext.encode(), config[0])).decode()
+                signature = wire_protocol.sign(plaintext, config[1])
+                body = urlencode({"data": encoded, "signature": signature_override or signature}).encode()
+                handler = object.__new__(app.AccountHandler)
+                handler.path = service.CHARACTER_COLLECTION_PATH
+                handler.headers = Message()
+                handler.headers["Content-Length"] = str(len(body))
+                handler.headers["Content-Type"] = "application/x-www-form-urlencoded"
+                handler.rfile = io.BytesIO(body)
+                handler.wfile = io.BytesIO()
+                handler.server = SimpleNamespace(
+                    db=db, original_config=config, character_inventory_test=inventory_enabled,
+                    character_catalog={}, character_test_defaults=True)
+                handler.original_test_available = mock.Mock(return_value=True)
+                handler.send_response = mock.Mock()
+                handler.send_header = mock.Mock()
+                handler.end_headers = mock.Mock()
+                handler.respond = mock.Mock()
+                app.AccountHandler.do_POST(handler)
+                return handler
+
+            claim = {"user_id": "1", "session_id": "session", "device_id": "device"}
+            handler = request(claim)
+            self.assertEqual(handler.request_handler, "original_test")
+            handler.send_response.assert_called_once_with(200)
+            plaintext = wire_protocol.transform(base64.b64decode(handler.wfile.getvalue()), config[0]).decode()
+            signature, header, body = plaintext.split("\n", 2)
+            self.assertEqual(signature, wire_protocol.sign(header + "\n" + body, config[1]))
+            self.assertEqual(json.loads(body), {"chara_array": [{
+                "param": character["param"], "collection_no": 7,
+                "got_flag": True, "find_flag": True,
+            }]})
+            request(claim, signature_override="bad").respond.assert_called_once_with(
+                400, {"error": "invalid request"})
+            request({**claim, "user_id": "missing"}).respond.assert_called_once_with(
+                409, {"error": "save unavailable"})
+            request(claim, inventory_enabled=False).respond.assert_called_once_with(
+                503, {"error": "character inventory test not enabled"})
 
     def test_request_log_identifies_local_resource_handler(self):
         handler = object.__new__(app.AccountHandler)
