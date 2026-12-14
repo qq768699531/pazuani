@@ -5,7 +5,7 @@ $root = $PSScriptRoot
 $runtime = Join-Path $root 'runtime'
 $log = Join-Path $runtime 'resource-candidate-53184.log'
 $watcher = Join-Path $root 'server\account_service\watch_service.py'
-$launcher = Join-Path $root 'server\account_service\local_resource_server.py'
+$launcher = Join-Path $root 'server\account_service\resource_server.py'
 $control = Join-Path $runtime 'private'
 
 try {
@@ -41,13 +41,18 @@ try {
         }
         Remove-Item -LiteralPath 'Env:\PYTHONPATH' -ErrorAction SilentlyContinue
         $env:PYTHONDONTWRITEBYTECODE = '1'
-        $env:PAZUANI_LOCAL_RUNTIME = $runtime
-        if ($EnableDiagnostics) {
+        $env:PAZUANI_SERVER_RUNTIME = $runtime
+        $diagnosticMarker = Join-Path $control 'enable-diagnostics'
+        if ($EnableDiagnostics -or (Test-Path -LiteralPath $diagnosticMarker -PathType Leaf)) {
             $diagnostic = Join-Path $control 'requests.jsonl'
             if (-not (Test-Path -LiteralPath $diagnostic -PathType Leaf)) {
                 throw '诊断日志文件不存在，未启动服务。'
             }
             $env:PAZUANI_LOCAL_DIAGNOSTIC_LOG = $diagnostic
+        }
+        $fullUser = Join-Path $control 'collection-test-user.txt'
+        if (Test-Path -LiteralPath $fullUser) {
+            $env:PAZUANI_COLLECTION_FULL_TEST_USER_FILE = $fullUser
         }
         $args = @(
             '-u', "`"$watcher`"", '--launcher', "`"$launcher`"", '--port', '53184',

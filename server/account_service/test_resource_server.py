@@ -1,15 +1,17 @@
 import os
 import tempfile
 import unittest
+from email.message import Message
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import app
-import local_resource_server
+import resource_server
 
 
-class LocalResourceServerTests(unittest.TestCase):
-    def test_launcher_initializes_real_server_with_isolated_runtime(self):
+class ResourceServerTests(unittest.TestCase):
+    def test_launcher_initializes_real_server_with_configured_runtime(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Path(directory)
             (runtime / "UI").mkdir()
@@ -20,35 +22,35 @@ class LocalResourceServerTests(unittest.TestCase):
                 (runtime / name).write_bytes(b"test-key")
             (runtime / "resource-root.txt").write_text(str(runtime), encoding="utf-8")
             (runtime / "resource-candidate-0.sqlite").touch()
-            settings = {"PAZUANI_LOCAL_RUNTIME": str(runtime), "PAZUANI_ISOLATED_PORT": "0"}
+            settings = {"PAZUANI_SERVER_RUNTIME": str(runtime), "PAZUANI_SERVER_PORT": "0"}
             with (mock.patch.dict(os.environ, settings, clear=True),
                   mock.patch.object(app, "original_test_address"),
                   mock.patch.object(app.AccountServer, "serve_forever") as serve,
-                  mock.patch.object(local_resource_server.logging, "basicConfig")):
-                local_resource_server.main()
+                  mock.patch.object(resource_server.logging, "basicConfig")):
+                resource_server.main()
             serve.assert_called_once()
 
-    def test_launcher_uses_existing_runtime_and_closes_its_server(self):
+    def test_launcher_uses_configured_runtime_and_closes_server(self):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Path(directory)
             (runtime / "resource-root.txt").write_text(str(runtime), encoding="utf-8")
             (runtime / "resource-candidate-53184.sqlite").touch()
             server = mock.Mock()
-            settings = {"PAZUANI_LOCAL_RUNTIME": str(runtime), "PAZUANI_ISOLATED_PORT": "53184"}
+            settings = {"PAZUANI_SERVER_RUNTIME": str(runtime), "PAZUANI_SERVER_PORT": "53184"}
             with (mock.patch.dict(os.environ, settings, clear=True),
                   mock.patch.object(app, "original_test_address"),
                   mock.patch.object(app, "AccountServer", return_value=server) as create,
-                  mock.patch.object(local_resource_server, "ResourceCatalog") as catalog,
-                  mock.patch.object(local_resource_server.logging, "basicConfig"),
-                  mock.patch.object(local_resource_server.service, "load_config", return_value=()),
-                  mock.patch.object(local_resource_server.service, "load_character_catalog", return_value=None),
-                  mock.patch.object(local_resource_server.story_gifts, "load_catalog", return_value={}),
-                  mock.patch.object(local_resource_server.recovery, "load_rules", return_value=None)):
-                local_resource_server.main()
+                  mock.patch.object(resource_server, "ResourceCatalog") as catalog,
+                  mock.patch.object(resource_server.logging, "basicConfig"),
+                  mock.patch.object(resource_server.service, "load_config", return_value=()),
+                  mock.patch.object(resource_server.service, "load_character_catalog", return_value=None),
+                  mock.patch.object(resource_server.story_gifts, "load_catalog", return_value={}),
+                  mock.patch.object(resource_server.recovery, "load_rules", return_value=None)):
+                resource_server.main()
             self.assertEqual(create.call_args.args[0], ("127.0.0.1", 53184))
             self.assertTrue(create.call_args.kwargs["original_test_enabled"])
             self.assertEqual(server.resource_catalog, catalog.return_value)
-            self.assertIs(server.RequestHandlerClass, local_resource_server.LocalHandler)
+            self.assertIs(server.RequestHandlerClass, resource_server.ServerHandler)
             server.serve_forever.assert_called_once()
             server.server_close.assert_called_once()
 
@@ -56,13 +58,23 @@ class LocalResourceServerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             runtime = Path(directory)
             (runtime / "resource-root.txt").write_text(str(runtime), encoding="utf-8")
-            settings = {"PAZUANI_LOCAL_RUNTIME": str(runtime), "PAZUANI_ISOLATED_PORT": "53184"}
+            settings = {"PAZUANI_SERVER_RUNTIME": str(runtime), "PAZUANI_SERVER_PORT": "53184"}
             with (mock.patch.dict(os.environ, settings, clear=True),
-                  mock.patch.object(local_resource_server, "ResourceCatalog"),
+                  mock.patch.object(resource_server, "ResourceCatalog"),
                   mock.patch.object(app, "AccountServer") as create):
                 with self.assertRaises(FileNotFoundError):
-                    local_resource_server.main()
+                    resource_server.main()
                 create.assert_not_called()
+
+    def test_reverse_access_remains_loopback_only(self):
+        handler = object.__new__(resource_server.ServerHandler)
+        handler.server = SimpleNamespace(server_address=("127.0.0.1", 53184))
+        handler.client_address = ("127.0.0.1", 1234)
+        handler.headers = Message()
+        handler.headers["Host"] = "localhost:53164"
+        self.assertIsNone(handler.local_access(allow_adb_reverse=True))
+        handler.headers["Origin"] = "https://example.invalid"
+        self.assertEqual(handler.local_access(allow_adb_reverse=True), 403)
 
 
 if __name__ == "__main__":

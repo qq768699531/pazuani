@@ -95,6 +95,16 @@ class WatchServiceTests(unittest.TestCase):
                 watch_service.start_service(Path("launcher.py"), 53184, io.StringIO())
         start.assert_not_called()
 
+    def test_server_receives_configured_port(self):
+        child = mock.Mock(pid=10)
+        child.poll.return_value = None
+        with (mock.patch.dict(watch_service.os.environ, {}, clear=True),
+              mock.patch.object(watch_service, "port_is_free", return_value=True),
+              mock.patch.object(watch_service.time, "sleep"),
+              mock.patch.object(watch_service.subprocess, "Popen", return_value=child) as start):
+            watch_service.start_service(Path("server.py"), 53184, io.StringIO())
+        self.assertEqual(start.call_args.kwargs["env"]["PAZUANI_SERVER_PORT"], "53184")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import character_inventory as inventory
+import local_character_collection
 
 
 class CharacterInventoryTests(unittest.TestCase):
@@ -45,6 +46,68 @@ class CharacterInventoryTests(unittest.TestCase):
         self.assertIsNone(inventory.grant(self.db, "missing", first))
         with self.assertRaises(sqlite3.IntegrityError):
             inventory.grant(self.db, "a", first)
+
+    def test_local_collection_uses_distinct_owned_character_parameters(self):
+        first = self.character(7, 1)
+        inventory.grant(self.db, "a", first)
+        inventory.grant(self.db, "a", self.character(7, 2))
+        inventory.grant(self.db, "a", self.character(9, 1))
+        inventory.grant(self.db, "b", self.character(10, 1))
+        result = local_character_collection.from_stock(inventory.stock(self.db, "a"))
+        self.assertEqual([entry["collection_no"] for entry in result["chara_array"]], [7, 9])
+        self.assertEqual(result["chara_array"][0]["param"], first["param"])
+        self.assertTrue(all(entry["got_flag"] and entry["find_flag"]
+                            for entry in result["chara_array"]))
+        self.assertEqual(local_character_collection.from_stock({"stock_array": []}),
+                         {"chara_array": []})
+
+    def test_collection_adds_paired_resource_models_and_separates_ownership(self):
+        root = "/~app03/AssetBundles/v63000/Android/UI/"
+        paths = [
+            root + "img_character/texture_char/No_1.assetbundle",
+            root + "img_character_s/texture_char_s/S_No_1.assetbundle",
+            root + "img_character/texture_char/No_2.assetbundle",
+            root + "img_character_s/texture_char_s/S_No_2.assetbundle",
+            root + "img_character/texture_char/No_3.assetbundle",
+            root + "img_character_s/texture_char_s/S_No_04.assetbundle",
+        ]
+        stock = {"stock_array": [{"char_id": 7, "param": {"em_id": 7, "model_id": 1}}]}
+        result = local_character_collection.from_stock(stock, resource_paths=paths)["chara_array"]
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["param"]["em_id"], 7)
+        self.assertTrue(result[0]["got_flag"])
+        self.assertTrue(result[0]["find_flag"])
+        self.assertEqual(result[1]["param"]["model_id"], 2)
+        self.assertEqual(result[1]["collection_no"], 2)
+        self.assertFalse(result[1]["got_flag"])
+        self.assertFalse(result[1]["find_flag"])
+
+    def test_collection_prefers_configured_identity_and_keeps_unlisted_stock(self):
+        catalog = {9: {"id": 9, "name": "Named", "model_id": 4, "rarity": 3}}
+        stock = {"stock_array": [{"char_id": 7, "param": {"em_id": 7, "model_id": 2}}]}
+        entries = local_character_collection.from_stock(stock, catalog)["chara_array"]
+        self.assertEqual([entry["param"]["em_id"] for entry in entries], [7, 9])
+        self.assertEqual(entries[1]["param"]["em_name"], "Named")
+        self.assertEqual(entries[1]["param"]["rarity_id"], 3)
+        self.assertFalse(entries[1]["got_flag"])
+
+    def test_collection_full_view_does_not_change_stock(self):
+        catalog = {9: {"id": 9, "name": "Named", "model_id": 4, "rarity": 3}}
+        stock = {"stock_array": [{"char_id": 7, "param": {"em_id": 7, "model_id": 2}}]}
+        entries = local_character_collection.from_stock(stock, catalog, show_all=True)["chara_array"]
+        self.assertTrue(all(entry["got_flag"] and entry["find_flag"] for entry in entries))
+        normal = local_character_collection.from_stock(stock, catalog)["chara_array"]
+        self.assertTrue(normal[0]["got_flag"])
+        self.assertFalse(normal[1]["got_flag"])
+        self.assertEqual(len(stock["stock_array"]), 1)
+
+    def test_collection_detail_view_does_not_grant_character(self):
+        catalog = {9: {"id": 9, "name": "Named", "model_id": 4, "rarity": 3}}
+        stock = {"stock_array": [{"char_id": 7, "param": {"em_id": 7, "model_id": 2}}]}
+        view = local_character_collection.detail_stock(stock, catalog, (), 9)
+        self.assertEqual(view["stock_array"][1]["param"]["em_id"], 9)
+        self.assertEqual(len(stock["stock_array"]), 1)
+        self.assertIs(local_character_collection.detail_stock(stock, catalog, (), 10), stock)
 
     def test_test_starter_bootstrap_is_atomic_and_does_not_replace_state(self):
         starter = self.character(1, 0)

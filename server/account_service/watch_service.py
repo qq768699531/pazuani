@@ -1,4 +1,4 @@
-"""本地服务的单实例代码监听器，仅管理自己启动的进程。"""
+"""服务的单实例代码监听器，仅管理自己启动的进程。"""
 
 import argparse
 import ctypes
@@ -137,7 +137,7 @@ def start_service(launcher, port, log_stream):
     process = subprocess.Popen(
         [sys.executable, "-u", str(launcher)], cwd=SERVICE_DIR.parent.parent,
         stdin=subprocess.DEVNULL, stdout=log_stream, stderr=subprocess.STDOUT,
-        close_fds=True, env={**os.environ, "PAZUANI_ISOLATED_PORT": str(port)},
+        close_fds=True, env={**os.environ, "PAZUANI_SERVER_PORT": str(port)},
     )
     time.sleep(1)
     if process.poll() is not None:

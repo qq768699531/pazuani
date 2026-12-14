@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import http.client
+import io
 import json
 import os
 import socket
@@ -10,6 +11,8 @@ import tempfile
 import threading
 import unittest
 from contextlib import closing
+from email.message import Message
+from types import SimpleNamespace
 from urllib.parse import urlencode
 from unittest import mock
 
@@ -207,7 +210,7 @@ class WireProtocolTest(unittest.TestCase):
                 server.server_close()
                 thread.join()
 
-    def test_request_log_redacts_queries_and_unknown_targets(self):
+    def test_request_log_hides_queries_and_identifies_unmatched_requests(self):
         with tempfile.TemporaryDirectory() as directory:
             server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"))
             thread = threading.Thread(target=server.serve_forever)
@@ -221,9 +224,10 @@ class WireProtocolTest(unittest.TestCase):
                         response = connection.getresponse()
                         response.read()
                         connection.close()
-                self.assertIn('HTTP GET "' + service.VERSION_PATH + '" 404',
-                              logs.output[0])
-                self.assertIn('HTTP GET "<redacted>" 404', logs.output[1])
+                self.assertIn('method=GET path="' + service.VERSION_PATH
+                              + '" status=404 handler=unmatched', logs.output[0])
+                self.assertIn('method=GET path="<redacted>" status=404 handler=unmatched',
+                              logs.output[1])
                 self.assertNotIn("secret-query", logs.output[0])
                 self.assertNotIn("private-query", logs.output[1])
                 with self.assertLogs(level="INFO") as logs:
@@ -234,25 +238,181 @@ class WireProtocolTest(unittest.TestCase):
                     self.assertEqual(response.status, 501)
                     response.read()
                     connection.close()
-                self.assertIn('HTTP CUSTOM "<redacted>" 501', logs.output[0])
+                self.assertIn('method=CUSTOM path="<redacted>" status=501 handler=unmatched',
+                              logs.output[0])
                 with self.assertLogs(level="INFO") as logs:
                     with socket.create_connection(server.server_address, timeout=5) as connection:
                         connection.sendall(b"GET / HTTP/9.9\r\n\r\n")
                         self.assertTrue(connection.recv(4096))
-                self.assertIn('HTTP - "<redacted>" 505', logs.output[0])
+                self.assertIn('status=505 handler=unmatched', logs.output[0])
             finally:
                 server.shutdown()
                 server.server_close()
                 thread.join()
 
-    def test_request_log_redacts_control_characters(self):
+    def test_request_log_redacts_sensitive_targets_and_preserves_client_api_paths(self):
         handler = object.__new__(app.AccountHandler)
         handler.command = "GET"
-        handler.path = "/line\nbreak?value=visible"
+        handler.path = "/line\nbreak?value=secret"
         with self.assertLogs(level="INFO") as logs:
             handler.log_request(404)
-        self.assertIn('"<redacted>"', logs.output[0])
-        self.assertNotIn("visible", logs.output[0])
+        self.assertIn('path="<redacted>" status=404 handler=unmatched', logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+        handler.command = "POST"
+        handler.path = "/~app03/v63000/request_mypage_stage.php?token=secret"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertRegex(logs.output[0], r"time=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00")
+        self.assertIn('method=POST path="/~app03/v63000/request_mypage_stage.php" '
+                      'status=404 handler=unmatched', logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+        handler.request_handler = "original_test"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=original_test", logs.output[0])
+        handler.path = "/api/v1/battles/" + "a" * 32 + "/result"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertIn('path="/api/v1/battles/<id>/result"', logs.output[0])
+        self.assertNotIn("a" * 32, logs.output[0])
+
+    def test_handler_log_distinguishes_unmatched_from_business_404(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "POST"
+        handler.receive_body = mock.Mock()
+        handler.original_test_post = mock.Mock()
+        handler.respond = mock.Mock()
+        handler.request_handler = "unmatched"
+        handler.path = "/~app03/v63000/request_mypage_stage.php"
+        app.AccountHandler.do_POST(handler)
+        handler.respond.assert_called_once_with(404, {"error": "not found"})
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=unmatched", logs.output[0])
+        handler.path = service.GACHA_PARAM_PATH
+        app.AccountHandler.do_POST(handler)
+        handler.original_test_post.assert_called_once_with()
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=original_test", logs.output[0])
+
+    def test_local_character_collection_signed_request(self):
+        config = (b"example-cipher", b"example-signature", 63000)
+        with tempfile.TemporaryDirectory() as directory:
+            db = os.path.join(directory, "collection.sqlite")
+            save_storage.initialize(db)
+            character_inventory.initialize(db)
+            service.test_save_request(db, service.SAVE_CREATE_PATH,
+                                      {"user_id": "1", "character_id": 7, "inviteCode": ""})
+            character = {"char_id": 7, "serial_no": 0, "lv": 1, "exp": 0,
+                         "param": {"em_id": 7, "model_id": 7, "em_name": "Local test"}}
+            character_inventory.bootstrap_test_character(db, "1", character)
+
+            def request(payload, signature_override=None, inventory_enabled=True, full_test_user=None,
+                        path=service.CHARACTER_COLLECTION_PATH):
+                plaintext = json.dumps(payload, separators=(",", ":"))
+                encoded = base64.b64encode(
+                    wire_protocol.transform(plaintext.encode(), config[0])).decode()
+                signature = wire_protocol.sign(plaintext, config[1])
+                body = urlencode({"data": encoded, "signature": signature_override or signature}).encode()
+                handler = object.__new__(app.AccountHandler)
+                handler.path = path
+                handler.headers = Message()
+                handler.headers["Content-Length"] = str(len(body))
+                handler.headers["Content-Type"] = "application/x-www-form-urlencoded"
+                handler.rfile = io.BytesIO(body)
+                handler.wfile = io.BytesIO()
+                handler.server = SimpleNamespace(
+                    db=db, original_config=config, character_inventory_test=inventory_enabled,
+                    character_catalog={
+                        9: {"id": 9, "name": "Local", "model_id": 9, "rarity": 0}
+                    }, character_test_defaults=True, collection_full_test_user=full_test_user)
+                handler.original_test_available = mock.Mock(return_value=True)
+                handler.send_response = mock.Mock()
+                handler.send_header = mock.Mock()
+                handler.end_headers = mock.Mock()
+                handler.respond = mock.Mock()
+                app.AccountHandler.do_POST(handler)
+                return handler
+
+            claim = {"user_id": "1", "session_id": "session", "device_id": "device"}
+            handler = request(claim)
+            self.assertEqual(handler.request_handler, "original_test")
+            handler.send_response.assert_called_once_with(200)
+            plaintext = wire_protocol.transform(base64.b64decode(handler.wfile.getvalue()), config[0]).decode()
+            signature, header, body = plaintext.split("\n", 2)
+            self.assertEqual(signature, wire_protocol.sign(header + "\n" + body, config[1]))
+            entries = json.loads(body)["chara_array"]
+            self.assertEqual(entries[0], {
+                "param": character["param"], "collection_no": 7,
+                "got_flag": True, "find_flag": True,
+            })
+            self.assertFalse(entries[1]["got_flag"])
+            full = request(claim, full_test_user="1")
+            full_text = wire_protocol.transform(base64.b64decode(full.wfile.getvalue()), config[0]).decode()
+            full_entries = json.loads(full_text.split("\n", 2)[2])["chara_array"]
+            self.assertTrue(all(entry["got_flag"] and entry["find_flag"] for entry in full_entries))
+            other = request(claim, full_test_user="other")
+            other_text = wire_protocol.transform(base64.b64decode(other.wfile.getvalue()), config[0]).decode()
+            self.assertFalse(json.loads(other_text.split("\n", 2)[2])["chara_array"][1]["got_flag"])
+            full_detail = request({**claim, "em_id": 9}, full_test_user="1",
+                                  path=service.CHARACTER_STATUS_PATH)
+            full_detail.send_response.assert_called_once_with(200)
+            other_detail = request({**claim, "em_id": 9}, full_test_user="other",
+                                   path=service.CHARACTER_STATUS_PATH)
+            other_detail.respond.assert_called_once_with(404, {"error": "character detail unavailable"})
+            self.assertEqual(len(character_inventory.stock(db, "1")["stock_array"]), 1)
+            request(claim, signature_override="bad").respond.assert_called_once_with(
+                400, {"error": "invalid request"})
+            request({**claim, "user_id": "missing"}).respond.assert_called_once_with(
+                409, {"error": "save unavailable"})
+            request(claim, inventory_enabled=False).respond.assert_called_once_with(
+                503, {"error": "character inventory test not enabled"})
+
+    def test_request_log_identifies_resource_handler(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "GET"
+        handler.path = "/~app03/AssetBundles/v63000/Android/UI/a.assetbundle?token=secret"
+        handler.server = mock.Mock()
+        handler.server.resource_catalog.files = {handler.path.partition("?")[0]: "local"}
+        handler.server.resource_catalog.manifests = {}
+        handler.server.diagnostic_stream = None
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertIn('path="/~app03/AssetBundles/<resource>" status=200 handler=resource',
+                      logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+
+    def test_complete_diagnostics_are_separate_from_safe_access_log(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "POST"
+        handler.path = service.GACHA_PARAM_PATH + "?example=value"
+        handler.request_handler = "original_test"
+        handler.headers = mock.Mock()
+        handler.headers.raw_items.return_value = [("Authorization", "example-credential")]
+        handler.request_body = b'{"example":"body"}'
+        handler.diagnostic_payload = {"example": "decoded"}
+        handler.server = mock.Mock()
+        handler.server.diagnostic_stream = io.StringIO()
+        handler.server.diagnostic_lock = threading.Lock()
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertNotIn("example", logs.output[0])
+        record = json.loads(handler.server.diagnostic_stream.getvalue())
+        self.assertEqual(record["target"], handler.path)
+        self.assertEqual(record["headers"], [["Authorization", "example-credential"]])
+        self.assertEqual(record["body"], '{"example":"body"}')
+        self.assertEqual(record["decoded_payload"], {"example": "decoded"})
+
+    def test_complete_diagnostics_require_local_mode_and_external_file(self):
+        with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": "relative.log"}):
+            with self.assertRaises(ValueError):
+                app.AccountServer(("127.0.0.1", 0), "unused.sqlite")
+        with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": app.__file__}):
+            with mock.patch.object(app, "original_test_address", return_value=True):
+                with self.assertRaises(ValueError):
+                    app.AccountServer(("127.0.0.1", 0), "unused.sqlite",
+                                      original_test_enabled=True)
 
     def test_diagnostics_are_opt_in_and_isolated_from_access_log(self):
         with tempfile.TemporaryDirectory() as directory:
