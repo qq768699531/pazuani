@@ -2,6 +2,7 @@ import base64
 import hashlib
 import hmac
 import http.client
+import io
 import json
 import os
 import socket
@@ -207,7 +208,7 @@ class WireProtocolTest(unittest.TestCase):
                 server.server_close()
                 thread.join()
 
-    def test_request_log_shows_full_target(self):
+    def test_request_log_hides_queries_and_identifies_unmatched_requests(self):
         with tempfile.TemporaryDirectory() as directory:
             server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"))
             thread = threading.Thread(target=server.serve_forever)
@@ -221,9 +222,12 @@ class WireProtocolTest(unittest.TestCase):
                         response = connection.getresponse()
                         response.read()
                         connection.close()
-                self.assertIn('HTTP GET "' + service.VERSION_PATH + '?secret-query" 404',
-                              logs.output[0])
-                self.assertIn('HTTP GET "/unknown-path?private-query" 404', logs.output[1])
+                self.assertIn('method=GET path="' + service.VERSION_PATH
+                              + '" status=404 handler=unmatched', logs.output[0])
+                self.assertIn('method=GET path="<redacted>" status=404 handler=unmatched',
+                              logs.output[1])
+                self.assertNotIn("secret-query", logs.output[0])
+                self.assertNotIn("private-query", logs.output[1])
                 with self.assertLogs(level="INFO") as logs:
                     connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                     target = "/" + "a" * 2100 + "?value=complete"
@@ -232,24 +236,108 @@ class WireProtocolTest(unittest.TestCase):
                     self.assertEqual(response.status, 501)
                     response.read()
                     connection.close()
-                self.assertIn('HTTP CUSTOM "' + target + '" 501', logs.output[0])
+                self.assertIn('method=CUSTOM path="<redacted>" status=501 handler=unmatched',
+                              logs.output[0])
                 with self.assertLogs(level="INFO") as logs:
                     with socket.create_connection(server.server_address, timeout=5) as connection:
                         connection.sendall(b"GET / HTTP/9.9\r\n\r\n")
                         self.assertTrue(connection.recv(4096))
-                self.assertIn('HTTP - "" 505', logs.output[0])
+                self.assertIn('status=505 handler=unmatched', logs.output[0])
             finally:
                 server.shutdown()
                 server.server_close()
                 thread.join()
 
-    def test_request_log_escapes_control_characters(self):
+    def test_request_log_redacts_sensitive_targets_and_preserves_client_api_paths(self):
         handler = object.__new__(app.AccountHandler)
         handler.command = "GET"
-        handler.path = "/line\nbreak?value=visible"
+        handler.path = "/line\nbreak?value=secret"
         with self.assertLogs(level="INFO") as logs:
             handler.log_request(404)
-        self.assertIn(r'"/line\nbreak?value=visible"', logs.output[0])
+        self.assertIn('path="<redacted>" status=404 handler=unmatched', logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+        handler.command = "POST"
+        handler.path = "/~app03/v63000/request_mypage_stage.php?token=secret"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertRegex(logs.output[0], r"time=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00")
+        self.assertIn('method=POST path="/~app03/v63000/request_mypage_stage.php" '
+                      'status=404 handler=unmatched', logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+        handler.request_handler = "original_test"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=original_test", logs.output[0])
+        handler.path = "/api/v1/battles/" + "a" * 32 + "/result"
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertIn('path="/api/v1/battles/<id>/result"', logs.output[0])
+        self.assertNotIn("a" * 32, logs.output[0])
+
+    def test_handler_log_distinguishes_unmatched_from_business_404(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "POST"
+        handler.receive_body = mock.Mock()
+        handler.original_test_post = mock.Mock()
+        handler.respond = mock.Mock()
+        handler.request_handler = "unmatched"
+        handler.path = "/~app03/v63000/request_mypage_stage.php"
+        app.AccountHandler.do_POST(handler)
+        handler.respond.assert_called_once_with(404, {"error": "not found"})
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=unmatched", logs.output[0])
+        handler.path = service.GACHA_PARAM_PATH
+        app.AccountHandler.do_POST(handler)
+        handler.original_test_post.assert_called_once_with()
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(404)
+        self.assertIn("status=404 handler=original_test", logs.output[0])
+
+    def test_request_log_identifies_local_resource_handler(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "GET"
+        handler.path = "/~app03/AssetBundles/v63000/Android/UI/a.assetbundle?token=secret"
+        handler.server = mock.Mock()
+        handler.server.resource_catalog.files = {handler.path.partition("?")[0]: "local"}
+        handler.server.resource_catalog.manifests = {}
+        handler.server.diagnostic_stream = None
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertIn('path="/~app03/AssetBundles/<resource>" status=200 handler=resource',
+                      logs.output[0])
+        self.assertNotIn("secret", logs.output[0])
+
+    def test_complete_diagnostics_are_separate_from_safe_access_log(self):
+        handler = object.__new__(app.AccountHandler)
+        handler.command = "POST"
+        handler.path = service.GACHA_PARAM_PATH + "?example=value"
+        handler.request_handler = "original_test"
+        handler.headers = mock.Mock()
+        handler.headers.raw_items.return_value = [("Authorization", "example-credential")]
+        handler.request_body = b'{"example":"body"}'
+        handler.diagnostic_payload = {"example": "decoded"}
+        handler.server = mock.Mock()
+        handler.server.diagnostic_stream = io.StringIO()
+        handler.server.diagnostic_lock = threading.Lock()
+        with self.assertLogs(level="INFO") as logs:
+            handler.log_request(200)
+        self.assertNotIn("example", logs.output[0])
+        record = json.loads(handler.server.diagnostic_stream.getvalue())
+        self.assertEqual(record["target"], handler.path)
+        self.assertEqual(record["headers"], [["Authorization", "example-credential"]])
+        self.assertEqual(record["body"], '{"example":"body"}')
+        self.assertEqual(record["decoded_payload"], {"example": "decoded"})
+
+    def test_complete_diagnostics_require_local_mode_and_external_file(self):
+        with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": "relative.log"}):
+            with self.assertRaises(ValueError):
+                app.AccountServer(("127.0.0.1", 0), "unused.sqlite")
+        with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": app.__file__}):
+            with mock.patch.object(app, "original_test_address", return_value=True):
+                with self.assertRaises(ValueError):
+                    app.AccountServer(("127.0.0.1", 0), "unused.sqlite",
+                                      original_test_enabled=True)
 
     def test_unknown_routes_are_not_found(self):
         config = (b"test-cipher", b"test-signature", 63000)

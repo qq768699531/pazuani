@@ -1,5 +1,6 @@
 """独立游戏服务及客户端协议入口。"""
 
+import base64
 import hashlib
 import ipaddress
 import json
@@ -9,6 +10,8 @@ import re
 import socket
 import sqlite3
 import sys
+import threading
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -66,6 +69,7 @@ class AccountServer(ThreadingHTTPServer):
         self.character_inventory_test = character_inventory_test
         self.recovery_rules = recovery_rules
         self.story_gift_catalog = story_gift_catalog if story_gift_catalog is not None else {}
+        self.diagnostic_stream = None
         if local_identity_enabled and not ipaddress.ip_address(address[0]).is_loopback:
             raise ValueError("local identity requires a loopback listener")
         if original_test_enabled and not original_test_address(address):
@@ -78,6 +82,15 @@ class AccountServer(ThreadingHTTPServer):
             raise ValueError("character inventory test requires local test mode")
         if recovery_rules is not None and (not original_test_enabled or not isinstance(recovery_rules, recovery.Rules)):
             raise ValueError("recovery rules require local test mode")
+        diagnostic_path = os.environ.get("PAZUANI_LOCAL_DIAGNOSTIC_LOG")
+        if diagnostic_path:
+            path = Path(diagnostic_path)
+            if not original_test_enabled or not path.is_absolute():
+                raise ValueError("diagnostic log requires local test mode and an absolute path")
+            path = path.resolve(strict=True)
+            repository = Path(__file__).resolve().parents[2]
+            if not path.is_file() or path == repository or repository in path.parents:
+                raise ValueError("diagnostic log must be an existing file outside the repository")
         accounts.initialize_db(db)
         game_state.initialize_db(db)
         if local_identity_enabled:
@@ -97,6 +110,18 @@ class AccountServer(ThreadingHTTPServer):
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, AccountHandler)
+        if diagnostic_path:
+            try:
+                self.diagnostic_stream = path.open("a", encoding="utf-8")
+            except OSError:
+                super().server_close()
+                raise
+            self.diagnostic_lock = threading.Lock()
+
+    def server_close(self):
+        super().server_close()
+        if self.diagnostic_stream is not None:
+            self.diagnostic_stream.close()
 
     def handle_error(self, request, client_address):
         # 不输出请求内容、凭据或异常详情。
@@ -108,14 +133,66 @@ class AccountHandler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(10)
 
+    def handle_one_request(self):
+        self.request_handler = "unmatched"
+        self.request_body = None
+        self.diagnostic_payload = None
+        self.path = ""
+        self.headers = None
+        super().handle_one_request()
+
     def log_message(self, format, *args):
         # URL 和请求头均可能含有敏感信息。
         pass
 
     def log_request(self, code="-", size="-"):
-        path = json.dumps(getattr(self, "path", ""), ensure_ascii=False)
+        target = getattr(self, "path", "").partition("?")[0].partition("#")[0]
         method = getattr(self, "command", None) or "-"
-        logging.info("HTTP %s %s %s", method, path, code)
+        if not re.fullmatch(r"[A-Z]{1,16}|-", method):
+            method = "-"
+        handler = getattr(self, "request_handler", "unmatched")
+        catalog = getattr(getattr(self, "server", None), "resource_catalog", None)
+        if handler == "unmatched" and method == "GET" and catalog is not None:
+            if target in catalog.files or target in catalog.manifests:
+                handler = "resource"
+        if re.fullmatch(r"/~app03/v63000/request_[A-Za-z0-9_]+\.php", target):
+            path = target
+        elif target.startswith("/~app03/AssetBundles/v63000/Android/Message/"):
+            path = "/~app03/AssetBundles/v63000/Android/Message/<resource>"
+        elif target in ("/news", "/local/test-session", "/api/accounts", "/api/sessions",
+                        "/api/session", "/api/v1/accounts", "/api/v1/sessions",
+                        "/api/v1/session", "/api/v1/home", "/api/v1/team", "/api/v1/battles",
+                        "/local/identities", "/local/identities/verify", "/local/sessions",
+                        "/local/sessions/verify", "/local/sessions/revoke"):
+            path = target
+        elif re.fullmatch(r"/api/v1/battles/[A-Za-z0-9_-]{32}/result", target):
+            path = "/api/v1/battles/<id>/result"
+        elif handler == "resource":
+            path = "/~app03/AssetBundles/<resource>"
+        else:
+            path = "<redacted>"
+        logging.info("HTTP time=%s method=%s path=%s status=%s handler=%s",
+                     datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                     method, json.dumps(path), code, handler)
+        server = getattr(self, "server", None)
+        diagnostic = getattr(server, "diagnostic_stream", None)
+        if diagnostic is not None:
+            headers = getattr(self, "headers", None)
+            body = getattr(self, "request_body", None)
+            record = json.dumps({
+                "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "method": getattr(self, "command", None),
+                "target": getattr(self, "path", None),
+                "status": code,
+                "handler": handler,
+                "headers": list(headers.raw_items()) if headers is not None else [],
+                "body": body.decode("utf-8", errors="backslashreplace") if body is not None else None,
+                "body_base64": base64.b64encode(body).decode("ascii") if body is not None else None,
+                "decoded_payload": getattr(self, "diagnostic_payload", None),
+            }, ensure_ascii=True, separators=(",", ":"))
+            with server.diagnostic_lock:
+                diagnostic.write(record + "\n")
+                diagnostic.flush()
 
     def respond(self, status, payload=None):
         body = b"" if payload is None else json.dumps(
@@ -191,23 +268,28 @@ class AccountHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.receive_body()
         if self.path in service.IMPLEMENTED_POST_PATHS:
+            self.request_handler = "original_test"
             self.original_test_post()
             return
         if self.path in ("/local/identities", "/local/identities/verify",
                          "/local/sessions", "/local/sessions/verify",
                          "/local/sessions/revoke"):
+            self.request_handler = "local_identity"
             self.local_identity_request()
             return
         if self.path == "/api/v1/battles":
+            self.request_handler = "game"
             self.game_request("start")
             return
         match = re.fullmatch(r"/api/v1/battles/([A-Za-z0-9_-]{32})/result", self.path)
         if match:
+            self.request_handler = "game"
             self.game_request("result", match.group(1))
             return
         if self.path not in ("/api/accounts", "/api/sessions", "/api/v1/accounts", "/api/v1/sessions"):
             self.respond(404, {"error": "not found"})
             return
+        self.request_handler = "account"
         try:
             username, password = self.credentials()
             if self.path in ("/api/accounts", "/api/v1/accounts"):
@@ -347,6 +429,7 @@ class AccountHandler(BaseHTTPRequestHandler):
                 raise ValueError("invalid request form")
             config = self.server.original_config
             payload = wire_protocol.decode_signed_form(self.request_body, config[0], config[1])
+            self.diagnostic_payload = payload
             if self.path == service.TOKEN_CREDENTIAL_PATH:
                 if not all(isinstance(payload.get(name), str)
                            for name in ("verifier", "session_id", "user_id", "device_id")):
@@ -979,6 +1062,7 @@ class AccountHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         news = news_service.route("GET", self.path)
         if news is not None:
+            self.request_handler = "news"
             if not self.server.original_test_enabled:
                 self.respond(404, {"error": "not found"})
                 return
@@ -994,6 +1078,7 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.wfile.write(news.body)
             self.close_connection = True
         elif self.path == "/local/test-session":
+            self.request_handler = "local_identity"
             if not self.server.original_test_enabled:
                 self.respond(404, {"error": "not found"})
                 return
@@ -1003,21 +1088,25 @@ class AccountHandler(BaseHTTPRequestHandler):
                 return
             self.respond(200, service.TEST_SESSION)
         elif self.path == service.VERSION_PATH:
+            self.request_handler = "version"
             if self.server.original_config is None:
                 self.respond(503, {"error": "original service not configured"})
                 return
             self.original_response(service.version_response(self.server.original_config))
         elif self.path == service.TEMPORARY_CREDENTIAL_PATH:
+            self.request_handler = "original_test"
             if self.original_test_available():
                 self.original_response(service.response(
                     self.server.original_config,
                     {"session_id": service.TEST_SESSION["session_id"], "oauth_token": ""}
                 ))
         elif self.path == "/api/v1/home":
+            self.request_handler = "game"
             self.game_request("home")
         elif self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
         else:
+            self.request_handler = "session"
             self.session_request(False)
 
     def original_response(self, body):
@@ -1033,6 +1122,7 @@ class AccountHandler(BaseHTTPRequestHandler):
     def do_PUT(self):
         self.receive_body()
         if self.path == "/api/v1/team":
+            self.request_handler = "game"
             self.game_request("team")
         else:
             self.respond(404, {"error": "not found"})
@@ -1063,6 +1153,7 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_OPTIONS(self):
+        self.request_handler = "cors"
         origin = self.headers.get("Origin")
         methods = {
             "/api/accounts": "POST",
@@ -1094,6 +1185,7 @@ class AccountHandler(BaseHTTPRequestHandler):
         if self.path not in ("/api/session", "/api/v1/session"):
             self.respond(404, {"error": "not found"})
         else:
+            self.request_handler = "session"
             self.session_request(True)
 
 
