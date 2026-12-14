@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import app
+import game_state
 import recovery
 import service
 import story_gifts
@@ -38,13 +39,15 @@ def main():
     db = runtime / f"resource-candidate-{port}.sqlite"
     if not db.is_file():
         raise FileNotFoundError(db)
+    seed_path = runtime / "game-seed.json"
+    seed = game_state.load_seed(seed_path) if seed_path.is_file() else None
     app.original_test_address = lambda address: address == ("127.0.0.1", port)
     logging.basicConfig(
         filename=runtime / f"resource-candidate-{port}.log",
         encoding="utf-8", level=logging.INFO, format="%(levelname)s: %(message)s",
     )
     server = app.AccountServer(
-        ("127.0.0.1", port), str(db), [], None, service.load_config(os.environ),
+        ("127.0.0.1", port), str(db), [], seed, service.load_config(os.environ),
         original_test_enabled=True,
         character_catalog=service.load_character_catalog(os.environ.get("PAZUANI_CHARACTER_CATALOG")),
         character_test_defaults=True,

@@ -157,8 +157,9 @@ class StartupTest(unittest.TestCase):
             env.update(PAZUANI_LISTEN_URL=f"http://127.0.0.1:{port}",
                        PAZUANI_ACCOUNT_DB=os.path.join(directory, "state.sqlite"),
                        PAZUANI_GAME_SEED=seed_file)
-            process = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "app.py")],
-                                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            process = subprocess.Popen([sys.executable, "-c", "import app; app.run_configured()"],
+                                       cwd=os.path.dirname(__file__), env=env,
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             try:
                 deadline = time.monotonic() + 10
                 while True:

@@ -7,28 +7,17 @@
 - 使用 Godot 原生机制；不推定原版规则、场景转场或服务契约，仅使用已确认授权的素材。
 - Godot 4.7.2 是当前框架基线，不代表全游戏移植完成。
 
-独立账号服务使用 Python 标准库，在 `server\account_service` 中设置 `PAZUANI_LISTEN_URL` 和 `PAZUANI_ACCOUNT_DB` 后运行 `python app.py`。监听 URL 必须是带显式端口、不含路径的 IP；数据库路径必须显式指定。服务没有内置 TLS 或登录限流，云端运行必须由反向代理提供 HTTPS 和登录限流，并通过防火墙禁止直接访问后端 HTTP 端口；数据库文件也需要限制访问。
+统一服务入口及其运行条件见 `SERVER.md`。新闻、账号、资源和游戏原型接口由同一个 HTTP 服务提供。服务没有内置 TLS 或登录限流；若将其用于非回环部署，必须由反向代理提供 HTTPS 和登录限流，并通过防火墙禁止直接访问后端 HTTP 端口；数据库文件也需要限制访问。
 
 数据库连接由共享模块统一配置；客户端测试存档、剧情标记和物品由同一存档存储模块管理，不按接口拆分存储。
 
-此账号服务、原生登录界面及衔接均为新建，不代表原版协议或画面；界面默认日文，文本由 Godot 翻译资源管理。客户端通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 指定服务；HTTP 仅允许回环地址，远程必须使用 HTTPS，回环地址指运行客户端的设备。Android 导出时须启用网络权限。Web 跨源部署时，服务端通过 `PAZUANI_GAME_ORIGINS` 指定逗号分隔的游戏来源（精确到协议、域名和端口），仅允许 HTTPS 或回环 HTTP。旧 Godot TCP 骨架不提供账号服务。
+此账号服务、原生登录界面及衔接均为新建，不代表原版协议或画面；界面默认日文，文本由 Godot 翻译资源管理。客户端通过项目设置 `network/service/base_url` 或环境变量 `PAZUANI_SERVER_URL` 指定服务；HTTP 仅允许回环地址，远程必须使用 HTTPS，回环地址指运行客户端的设备。Android 导出时须启用网络权限。Web 跨源部署时，服务端通过 `PAZUANI_GAME_ORIGINS` 指定逗号分隔的游戏来源（精确到协议、域名和端口），仅允许 HTTPS 或回环 HTTP。
 
 ## 自建游戏服务 v1
 
 此服务是早期原型，不是原版协议实现，也不能供原版 APK 直接使用。后续客户端需要的原版接口尚未完成；以下仅记录已有原型，不作为最终服务契约。
 
-在启动账号服务前，将 `PAZUANI_GAME_SEED` 设置为种子 JSON 的路径；`example_seed.json` 仅为测试数据。未设置时账号服务仍可使用，游戏接口返回 503。种子中的 `characters`、`initial_team`、`stages` 均为非空且不重复的标识列表，初始编队必须属于角色列表。各账号首次访问时获得全部种子角色、初始编队和首个关卡；胜利解锁下一个关卡，失败不推进。这些都是自建规则，不是原版事实。种子在启动时加载；不要删除或重命名已有存档引用的标识，服务会拒绝不兼容的存档。
-
-本机 PowerShell 启动示例（先切换到账号服务目录）：
-
-```powershell
-$env:PAZUANI_LISTEN_URL = "http://127.0.0.1:8765"
-$env:PAZUANI_ACCOUNT_DB = "$HOME\pazuani.sqlite"
-$env:PAZUANI_GAME_SEED = (Resolve-Path .\example_seed.json).Path
-python .\app.py
-```
-
-使用同一数据库和种子重新启动即可恢复数据；运行 `python -m unittest -v test_game_service` 可执行本地接口与启动测试。端口占用时须选择空闲端口。手机与服务端同网时，应配置监听地址及防火墙，并通过提供可信 HTTPS 证书和登录限流的反向代理访问，在客户端填写电脑的局域网地址和代理端口；不要把本机的 `127.0.0.1` 当作手机地址。也可在开发时通过 USB 的 `adb reverse` 将手机回环端口映射到电脑回环端口。以上手机连接方式尚未经实机验证。
+可选的 `game-seed.json` 在启动时加载；`example_seed.json` 仅为测试数据。未配置种子时账号接口仍可使用，游戏接口返回 503。种子中的 `characters`、`initial_team`、`stages` 均为非空且不重复的标识列表，初始编队必须属于角色列表。各账号首次访问时获得全部种子角色、初始编队和首个关卡；胜利解锁下一个关卡，失败不推进。这些都是自建规则，不是原版事实。不要删除或重命名已有存档引用的标识，服务会拒绝不兼容的存档。
 
 JSON 请求使用 `Content-Type: application/json`；除注册和登录外均使用 `Authorization: Bearer <token>`。响应为 JSON，错误体为 `{"error":"..."}`。
 

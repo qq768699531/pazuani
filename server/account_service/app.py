@@ -28,7 +28,7 @@ import local_character_collection
 import local_identity
 import local_gacha
 import mail
-import news_service
+import news
 import preferences
 import recovery
 import restaurant
@@ -1104,8 +1104,8 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.respond(500, {"error": "service unavailable"})
 
     def do_GET(self):
-        news = news_service.route("GET", self.path)
-        if news is not None:
+        news_response = news.route("GET", self.path)
+        if news_response is not None:
             self.request_handler = "news"
             if not self.server.original_test_enabled:
                 self.respond(404, {"error": "not found"})
@@ -1114,12 +1114,12 @@ class AccountHandler(BaseHTTPRequestHandler):
             if access_error:
                 self.respond(access_error, {"error": "local access required"})
                 return
-            self.send_response(news.status)
-            for name, value in news.headers:
+            self.send_response(news_response.status)
+            for name, value in news_response.headers:
                 self.send_header(name, value)
             self.send_header("Connection", "close")
             self.end_headers()
-            self.wfile.write(news.body)
+            self.wfile.write(news_response.body)
             self.close_connection = True
         elif self.path == "/local/test-session":
             self.request_handler = "local_identity"
@@ -1233,7 +1233,7 @@ class AccountHandler(BaseHTTPRequestHandler):
             self.session_request(True)
 
 
-def main():
+def run_configured():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     host, port, db = parse_config(os.environ)
     # 非回环部署必须通过本地反向代理提供 HTTPS；本服务本身不终止 TLS。
@@ -1271,7 +1271,3 @@ def main():
         server.serve_forever()
     finally:
         server.server_close()
-
-
-if __name__ == "__main__":
-    main()

@@ -2,15 +2,18 @@
 
 import argparse
 import ctypes
-import hashlib
 import logging
 import os
 import socket
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from ctypes import wintypes
+
+from watchdog.observers import Observer
+from watchdog.tricks import AutoRestartTrick
 
 if os.name == "nt":
     import msvcrt
@@ -19,7 +22,7 @@ if os.name == "nt":
 POLL_SECONDS = 0.5
 STABLE_SECONDS = 2.0
 SERVICE_DIR = Path(__file__).resolve().parent
-WATCH_DIRS = (SERVICE_DIR, SERVICE_DIR.parent / "news_service")
+WATCH_DIRS = (SERVICE_DIR, SERVICE_DIR.parent / "news")
 
 
 def source_snapshot():
@@ -29,21 +32,12 @@ def source_snapshot():
             if path.name.startswith("test_") or path.name == Path(__file__).name:
                 continue
             files[path] = path.read_bytes()
-        if directory.name == "news_service":
+        if directory.name == "news":
             page = directory / "index.html"
             files[page] = page.read_bytes()
     if not files:
         raise RuntimeError("未找到服务代码")
     return files
-
-
-def snapshot_digest(files):
-    digest = hashlib.sha256()
-    for path, content in sorted(files.items()):
-        digest.update(os.fsencode(str(path)))
-        digest.update(b"\0")
-        digest.update(hashlib.sha256(content).digest())
-    return digest.digest()
 
 
 def validate_sources(files):
@@ -157,46 +151,99 @@ def stop_service(process):
     logging.info("自动监听：服务已停止 pid=%d", process.pid)
 
 
+class ServiceReloader:
+    def __init__(self, launcher, port, log_stream):
+        self.trick = AutoRestartTrick([], debounce_interval=STABLE_SECONDS, restart_on_command_exit=False)
+        self.launcher = launcher
+        self.port = port
+        self.log_stream = log_stream
+        self.failure = None
+        self.failed = threading.Event()
+        self._native_restart = self.trick._restart_process
+        self._native_event = self.trick.on_any_event
+        # 使用原生重载调度，替换停启钩子以确认旧进程退出。
+        self.trick._start_process = self._start_process
+        self.trick._stop_process = self._stop_process
+        self.trick._restart_process = self._restart_process
+        self.trick.on_any_event = self.on_any_event
+
+    @property
+    def process(self):
+        return self.trick.process
+
+    @process.setter
+    def process(self, process):
+        self.trick.process = process
+
+    def _start_process(self):
+        if not self.trick._is_trick_stopping:
+            self.process = start_service(self.launcher, self.port, self.log_stream)
+
+    def _stop_process(self):
+        if self.process is not None:
+            process = self.process
+            self.process = None
+            stop_service(process)
+
+    def _restart_process(self):
+        with self.trick._stopping_lock:
+            if self.trick._is_trick_stopping:
+                return
+            try:
+                if self.process is None or self.process.poll() is not None:
+                    raise RuntimeError("服务意外退出；不自动重试")
+                try:
+                    validate_sources(source_snapshot())
+                except SyntaxError:
+                    logging.exception("自动监听：代码语法错误，保留现有服务，等待后续修改")
+                    return
+                logging.info("自动监听：代码已稳定，准备重载")
+                self._native_restart()
+            except Exception as error:
+                self.failure = error
+                self.failed.set()
+
+    def on_any_event(self, event):
+        if event.is_directory or event.event_type not in ("created", "modified", "deleted", "moved"):
+            return
+        for name in (event.src_path, getattr(event, "dest_path", "")):
+            path = Path(name)
+            if (path.parent in WATCH_DIRS and
+                    ((path.suffix == ".py" and not path.name.startswith("test_")
+                      and path.name != Path(__file__).name)
+                     or (path.parent.name == "news" and path.name == "index.html"))):
+                self._native_event(event)
+                return
+
+
 def watch(launcher, port, stop_path, log_stream):
-    files = source_snapshot()
-    validate_sources(files)
-    accepted = snapshot_digest(files)
-    observed = accepted
-    changed_at = time.monotonic()
-    child = start_service(launcher, port, log_stream)
+    validate_sources(source_snapshot())
+    reloader = ServiceReloader(launcher, port, log_stream)
+    observer = Observer()
+    for directory in WATCH_DIRS:
+        observer.schedule(reloader.trick, str(directory), recursive=False)
+    observer.start()
+    started = True
     try:
-        while True:
-            time.sleep(POLL_SECONDS)
+        reloader.trick.start()
+        while not reloader.failed.wait(POLL_SECONDS):
+            with reloader.trick._stopping_lock:
+                if reloader.process is not None and reloader.process.poll() is not None:
+                    code = reloader.process.returncode
+                    reloader.process = None
+                    raise RuntimeError(f"服务意外退出，退出码 {code}；不自动重试")
             if stop_path.exists():
+                started = False
+                reloader.trick.stop()
                 stop_path.unlink()
-                stop_service(child)
-                child = None
                 logging.info("自动监听：按请求停止")
                 return
-            if child.poll() is not None:
-                raise RuntimeError(f"服务意外退出，退出码 {child.returncode}；不自动重试")
-            files = source_snapshot()
-            current = snapshot_digest(files)
-            now = time.monotonic()
-            if current != observed:
-                observed = current
-                changed_at = now
-            if observed == accepted or now - changed_at < STABLE_SECONDS:
-                continue
-            try:
-                validate_sources(files)
-            except SyntaxError:
-                logging.exception("自动监听：代码语法错误，保留现有服务，等待后续修改")
-                accepted = observed
-                continue
-            logging.info("自动监听：代码已稳定，准备重载")
-            stop_service(child)
-            child = None
-            child = start_service(launcher, port, log_stream)
-            accepted = observed
+        raise reloader.failure
     finally:
-        if child is not None and child.poll() is None:
-            stop_service(child)
+        observer.stop()
+        observer.join()
+        if started:
+            reloader.trick.stop()
 
 
 def main():

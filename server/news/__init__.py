@@ -1,4 +1,4 @@
-"""Standalone local news-page response provider for the shared HTTP router."""
+"""共享 HTTP 服务的新闻页面。"""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ _NEWS_RESPONSE = Response(
 
 
 def route(method: str, target: str) -> Response | None:
-    """Return the local page response when the shared router receives GET /news."""
+    """返回新闻路由的页面响应。"""
     if method != "GET" or not target.startswith("/") or urlsplit(target).path != NEWS_PATH:
         return None
     return _NEWS_RESPONSE

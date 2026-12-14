@@ -66,6 +66,27 @@ class ResourceServerTests(unittest.TestCase):
                     resource_server.main()
                 create.assert_not_called()
 
+    def test_launcher_passes_optional_game_seed_to_shared_server(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = Path(directory)
+            (runtime / "resource-root.txt").write_text(str(runtime), encoding="utf-8")
+            (runtime / "resource-candidate-53184.sqlite").touch()
+            seed_path = runtime / "game-seed.json"
+            seed_path.write_bytes(Path(__file__).with_name("example_seed.json").read_bytes())
+            settings = {"PAZUANI_SERVER_RUNTIME": str(runtime), "PAZUANI_SERVER_PORT": "53184"}
+            with (mock.patch.dict(os.environ, settings, clear=True),
+                  mock.patch.object(resource_server, "ResourceCatalog"),
+                  mock.patch.object(resource_server.game_state, "load_seed",
+                                    wraps=resource_server.game_state.load_seed) as load,
+                  mock.patch.object(resource_server.service, "load_config", return_value=()),
+                  mock.patch.object(resource_server.service, "load_character_catalog", return_value=None),
+                  mock.patch.object(resource_server.story_gifts, "load_catalog", return_value={}),
+                  mock.patch.object(resource_server.recovery, "load_rules", return_value=None),
+                  mock.patch.object(app, "AccountServer") as create):
+                resource_server.main()
+            load.assert_called_once_with(seed_path)
+            self.assertEqual(create.call_args.args[3]["initial_team"], ["local_character_1"])
+
     def test_reverse_access_remains_loopback_only(self):
         handler = object.__new__(resource_server.ServerHandler)
         handler.server = SimpleNamespace(server_address=("127.0.0.1", 53184))

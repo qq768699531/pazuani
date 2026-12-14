@@ -2,15 +2,22 @@
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+if (Test-Path -LiteralPath (Join-Path $root 'watch_service.py') -PathType Leaf) {
+    $root = Split-Path (Split-Path $root -Parent) -Parent
+}
 $runtime = Join-Path $root 'runtime'
 $log = Join-Path $runtime 'resource-candidate-53184.log'
 $watcher = Join-Path $root 'server\account_service\watch_service.py'
 $launcher = Join-Path $root 'server\account_service\resource_server.py'
 $control = Join-Path $runtime 'private'
+$startedWatcher = $null
+$ready = $false
 
 try {
     foreach ($path in @($watcher, $launcher, $log, $control,
-            (Join-Path $runtime 'resource-root.txt'))) {
+            (Join-Path $runtime 'resource-root.txt'),
+            (Join-Path $root 'server\news\__init__.py'),
+            (Join-Path $root 'server\news\index.html'))) {
         if (-not (Test-Path -LiteralPath $path)) {
             throw '服务文件或本地配置缺失，请检查安装目录。'
         }
@@ -36,6 +43,10 @@ try {
         if (-not (Test-Path -LiteralPath $pythonw)) {
             throw '未找到 Python 图形进程启动器。'
         }
+        & $python -c "import sys, watchdog; from importlib.metadata import version; sys.exit(version('watchdog') != '7.1.0')" 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            throw 'watchdog 监听依赖缺失或版本不符，请按启动说明安装。'
+        }
         foreach ($variable in @(Get-ChildItem Env: | Where-Object Name -Like 'PAZUANI_*')) {
             Remove-Item -LiteralPath "Env:\$($variable.Name)"
         }
@@ -59,7 +70,7 @@ try {
             '--control-dir', "`"$control`"", '--log', "`"$log`""
         )
         $process = Start-Process -FilePath $pythonw -ArgumentList $args -WorkingDirectory $root -PassThru
-        $ready = $false
+        $startedWatcher = $process
         for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Seconds 1
             $process.Refresh()
@@ -83,9 +94,24 @@ try {
     Write-Host "日志：$log"
     Write-Host '关闭此窗口只关闭日志显示，不停止服务。'
     if ($NoFollow) { return }
-    Get-Content -LiteralPath $log -Tail 20 -Wait
+    Get-Content -LiteralPath $log -Tail 20 -Wait -Encoding UTF8
 } catch {
-    Write-Host $_.Exception.Message
+    $message = $_.Exception.Message
+    if ($startedWatcher -and -not $ready) {
+        try {
+            $startedWatcher.Refresh()
+            if (-not $startedWatcher.HasExited) {
+                Stop-Process -Id $startedWatcher.Id -ErrorAction Stop
+                Wait-Process -Id $startedWatcher.Id -Timeout 10 -ErrorAction Stop
+            }
+        } catch {
+            $startedWatcher.Refresh()
+            if (-not $startedWatcher.HasExited) {
+                Write-Host "无法停止本次启动的监听器：$($_.Exception.Message)"
+            }
+        }
+    }
+    Write-Host $message
     Write-Host "日志：$log"
     exit 1
 }
