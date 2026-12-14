@@ -3,8 +3,8 @@
 import json
 import re
 import secrets
-import sqlite3
-from contextlib import closing
+
+import database
 
 
 IDENTIFIER = re.compile(r"[A-Za-z0-9_-]{1,64}\Z", re.ASCII)
@@ -34,7 +34,7 @@ def load_seed(path):
 
 
 def initialize_db(db):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
+    with database.connect(db) as connection:
         connection.executescript("""
             CREATE TABLE IF NOT EXISTS game_profiles (
                 account_id INTEGER PRIMARY KEY REFERENCES accounts(id),
@@ -72,8 +72,7 @@ def open_profile(connection, account_id, seed):
 
 
 def execute(db, account_id, seed, action, data=None, battle_id=None):
-    with closing(sqlite3.connect(db, timeout=10, isolation_level=None)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db, isolation_level=None) as connection:
         connection.execute("BEGIN IMMEDIATE")
         with connection:
             profile = open_profile(connection, account_id, seed)

@@ -4,8 +4,8 @@ import hashlib
 import hmac
 import re
 import secrets
-import sqlite3
-from contextlib import closing
+
+import database
 
 
 USER_ID = re.compile(r"[1-9][0-9]{0,9}\Z", re.ASCII)
@@ -13,7 +13,7 @@ TOKEN = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 
 
 def initialize_db(db):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
+    with database.connect(db) as connection:
         connection.executescript(
             "CREATE TABLE IF NOT EXISTS local_identities ("
             "user_id INTEGER PRIMARY KEY AUTOINCREMENT CHECK (user_id <= 2147483647), "
@@ -37,7 +37,7 @@ def device_hash(device_id):
 
 def create(db, digest):
     token = secrets.token_urlsafe(32)
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
+    with database.connect(db) as connection:
         cursor = connection.execute(
             "INSERT INTO local_identities (token_hash, device_hash) VALUES (?, ?)",
             (hashlib.sha256(token.encode("ascii")).digest(), digest),
@@ -59,13 +59,12 @@ def valid_identity(connection, user_id, digest, token):
 
 
 def verify(db, user_id, digest, token):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
+    with database.connect(db) as connection:
         return valid_identity(connection, user_id, digest, token)
 
 
 def create_session(db, user_id, digest, token):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         connection.execute("BEGIN IMMEDIATE")
         if not valid_identity(connection, user_id, digest, token):
             return None
@@ -82,7 +81,7 @@ def create_session(db, user_id, digest, token):
 def verify_session(db, user_id, digest, token, session_id, revoke=False):
     if not isinstance(session_id, str) or not TOKEN.fullmatch(session_id):
         return False
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
+    with database.connect(db) as connection:
         if revoke:
             connection.execute("BEGIN IMMEDIATE")
         if not valid_identity(connection, user_id, digest, token):
