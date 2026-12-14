@@ -71,6 +71,7 @@ class AccountServer(ThreadingHTTPServer):
         self.recovery_rules = recovery_rules
         self.story_gift_catalog = story_gift_catalog if story_gift_catalog is not None else {}
         self.diagnostic_stream = None
+        self.collection_full_test_user = None
         if local_identity_enabled and not ipaddress.ip_address(address[0]).is_loopback:
             raise ValueError("local identity requires a loopback listener")
         if original_test_enabled and not original_test_address(address):
@@ -83,6 +84,20 @@ class AccountServer(ThreadingHTTPServer):
             raise ValueError("character inventory test requires local test mode")
         if recovery_rules is not None and (not original_test_enabled or not isinstance(recovery_rules, recovery.Rules)):
             raise ValueError("recovery rules require local test mode")
+        collection_user_path = os.environ.get("PAZUANI_COLLECTION_FULL_TEST_USER_FILE")
+        if collection_user_path:
+            path = Path(collection_user_path)
+            if not original_test_enabled or not path.is_absolute():
+                raise ValueError("full collection requires local test mode and an absolute user file")
+            path = path.resolve(strict=True)
+            repository = Path(__file__).resolve().parents[2]
+            if (not path.is_file() or Path(__file__).resolve().parents[1] in path.parents
+                    or ((repository / ".git").exists() and repository in path.parents)):
+                raise ValueError("full collection user file must be outside the repository")
+            user = path.read_text(encoding="utf-8").strip()
+            if not user or len(user) > 256 or "\n" in user or "\r" in user:
+                raise ValueError("invalid full collection test user")
+            self.collection_full_test_user = user
         diagnostic_path = os.environ.get("PAZUANI_LOCAL_DIAGNOSTIC_LOG")
         if diagnostic_path:
             path = Path(diagnostic_path)
@@ -90,7 +105,8 @@ class AccountServer(ThreadingHTTPServer):
                 raise ValueError("diagnostic log requires local test mode and an absolute path")
             path = path.resolve(strict=True)
             repository = Path(__file__).resolve().parents[2]
-            if not path.is_file() or path == repository or repository in path.parents:
+            if (not path.is_file() or Path(__file__).resolve().parents[1] in path.parents
+                    or ((repository / ".git").exists() and repository in path.parents)):
                 raise ValueError("diagnostic log must be an existing file outside the repository")
         accounts.initialize_db(db)
         game_state.initialize_db(db)
@@ -537,6 +553,11 @@ class AccountHandler(BaseHTTPRequestHandler):
                 if stock is None:
                     self.respond(409, {"error": "save unavailable"})
                     return
+                if user_id == getattr(self.server, "collection_full_test_user", None):
+                    resources = getattr(self.server, "resource_catalog", None)
+                    paths = () if resources is None else resources.files
+                    stock = local_character_collection.detail_stock(
+                        stock, self.server.character_catalog, paths, payload.get("em_id"))
                 try:
                     if self.path == service.CHARACTER_STATUS_PATH:
                         data = character_detail_simulation.status(payload, {}, stock)
@@ -561,7 +582,11 @@ class AccountHandler(BaseHTTPRequestHandler):
                 if stock is None:
                     self.respond(409, {"error": "save unavailable"})
                     return
-                data = local_character_collection.from_stock(stock)
+                resources = getattr(self.server, "resource_catalog", None)
+                paths = () if resources is None else resources.files
+                data = local_character_collection.from_stock(
+                    stock, self.server.character_catalog, paths,
+                    show_all=user_id == getattr(self.server, "collection_full_test_user", None))
                 logging.warning("Character collection uses synthetic local test rules")
             elif self.path in (service.GACHA_PARAM_PATH, service.FRIEND_GACHA_PATH):
                 user_id = service.test_user_id(payload)

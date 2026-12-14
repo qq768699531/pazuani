@@ -308,14 +308,15 @@ class WireProtocolTest(unittest.TestCase):
                          "param": {"em_id": 7, "model_id": 7, "em_name": "Local test"}}
             character_inventory.bootstrap_test_character(db, "1", character)
 
-            def request(payload, signature_override=None, inventory_enabled=True):
+            def request(payload, signature_override=None, inventory_enabled=True, full_test_user=None,
+                        path=service.CHARACTER_COLLECTION_PATH):
                 plaintext = json.dumps(payload, separators=(",", ":"))
                 encoded = base64.b64encode(
                     wire_protocol.transform(plaintext.encode(), config[0])).decode()
                 signature = wire_protocol.sign(plaintext, config[1])
                 body = urlencode({"data": encoded, "signature": signature_override or signature}).encode()
                 handler = object.__new__(app.AccountHandler)
-                handler.path = service.CHARACTER_COLLECTION_PATH
+                handler.path = path
                 handler.headers = Message()
                 handler.headers["Content-Length"] = str(len(body))
                 handler.headers["Content-Type"] = "application/x-www-form-urlencoded"
@@ -323,7 +324,9 @@ class WireProtocolTest(unittest.TestCase):
                 handler.wfile = io.BytesIO()
                 handler.server = SimpleNamespace(
                     db=db, original_config=config, character_inventory_test=inventory_enabled,
-                    character_catalog={}, character_test_defaults=True)
+                    character_catalog={
+                        9: {"id": 9, "name": "Local", "model_id": 9, "rarity": 0}
+                    }, character_test_defaults=True, collection_full_test_user=full_test_user)
                 handler.original_test_available = mock.Mock(return_value=True)
                 handler.send_response = mock.Mock()
                 handler.send_header = mock.Mock()
@@ -339,10 +342,26 @@ class WireProtocolTest(unittest.TestCase):
             plaintext = wire_protocol.transform(base64.b64decode(handler.wfile.getvalue()), config[0]).decode()
             signature, header, body = plaintext.split("\n", 2)
             self.assertEqual(signature, wire_protocol.sign(header + "\n" + body, config[1]))
-            self.assertEqual(json.loads(body), {"chara_array": [{
+            entries = json.loads(body)["chara_array"]
+            self.assertEqual(entries[0], {
                 "param": character["param"], "collection_no": 7,
                 "got_flag": True, "find_flag": True,
-            }]})
+            })
+            self.assertFalse(entries[1]["got_flag"])
+            full = request(claim, full_test_user="1")
+            full_text = wire_protocol.transform(base64.b64decode(full.wfile.getvalue()), config[0]).decode()
+            full_entries = json.loads(full_text.split("\n", 2)[2])["chara_array"]
+            self.assertTrue(all(entry["got_flag"] and entry["find_flag"] for entry in full_entries))
+            other = request(claim, full_test_user="other")
+            other_text = wire_protocol.transform(base64.b64decode(other.wfile.getvalue()), config[0]).decode()
+            self.assertFalse(json.loads(other_text.split("\n", 2)[2])["chara_array"][1]["got_flag"])
+            full_detail = request({**claim, "em_id": 9}, full_test_user="1",
+                                  path=service.CHARACTER_STATUS_PATH)
+            full_detail.send_response.assert_called_once_with(200)
+            other_detail = request({**claim, "em_id": 9}, full_test_user="other",
+                                   path=service.CHARACTER_STATUS_PATH)
+            other_detail.respond.assert_called_once_with(404, {"error": "character detail unavailable"})
+            self.assertEqual(len(character_inventory.stock(db, "1")["stock_array"]), 1)
             request(claim, signature_override="bad").respond.assert_called_once_with(
                 400, {"error": "invalid request"})
             request({**claim, "user_id": "missing"}).respond.assert_called_once_with(
