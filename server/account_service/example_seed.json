@@ -1,0 +1,5 @@
+{
+  "characters": ["local_character_1", "local_character_2"],
+  "initial_team": ["local_character_1"],
+  "stages": ["local_stage_1", "local_stage_2"]
+}

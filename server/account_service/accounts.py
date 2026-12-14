@@ -1,9 +1,9 @@
 import hashlib
 import hmac
 import secrets
-import sqlite3
 import time
-from contextlib import closing
+
+import database
 
 
 ITERATIONS = 600_000
@@ -11,8 +11,7 @@ SESSION_SECONDS = 24 * 60 * 60
 
 
 def initialize_db(db):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         connection.executescript("""
             CREATE TABLE IF NOT EXISTS accounts (
                 id INTEGER PRIMARY KEY,
@@ -35,8 +34,7 @@ def password_hash(password, salt):
 def register(db, username, password):
     salt = secrets.token_bytes(16)
     digest = password_hash(password, salt)
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         cursor = connection.execute(
             "INSERT INTO accounts (username, salt, password_hash) VALUES (?, ?, ?)",
             (username, salt, digest),
@@ -47,8 +45,7 @@ def register(db, username, password):
 
 
 def authenticate(db, username, password):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         row = connection.execute(
             "SELECT id, salt, password_hash FROM accounts WHERE username = ?", (username,)
         ).fetchone()
@@ -69,8 +66,7 @@ def authenticate(db, username, password):
 
 
 def find_session(db, token_hash):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         row = connection.execute(
             "SELECT accounts.id, accounts.username FROM sessions JOIN accounts "
             "ON accounts.id = sessions.account_id WHERE sessions.token_hash = ? "
@@ -80,8 +76,7 @@ def find_session(db, token_hash):
 
 
 def revoke_session(db, token_hash):
-    with closing(sqlite3.connect(db, timeout=10)) as connection:
-        connection.execute("PRAGMA foreign_keys = ON")
+    with database.connect(db) as connection:
         cursor = connection.execute(
             "DELETE FROM sessions WHERE token_hash = ? AND expires_at > ?",
             (token_hash, int(time.time())),
