@@ -85,6 +85,7 @@ class AccountServer(ThreadingHTTPServer):
         if original_test_enabled:
             save_storage.initialize(db)
             character_inventory.initialize(db)
+            local_gacha.initialize(db)
             preferences.initialize(db)
             restaurant.initialize(db)
             wallet.initialize(db)
@@ -475,7 +476,9 @@ class AccountHandler(BaseHTTPRequestHandler):
                     if (any(type(payload.get(key)) is not int or payload[key] != value
                             for key, value in expected.items())
                             or type(payload.get("num")) is not int
-                            or payload["num"] not in (1, 10)):
+                            or payload["num"] not in (1, 10)
+                            or ("local_request_id" in payload
+                                and not isinstance(payload["local_request_id"], str))):
                         raise ValueError("invalid local gacha request")
                 if not self.prepare_test_inventory(user_id, character_id):
                     return
@@ -483,7 +486,11 @@ class AccountHandler(BaseHTTPRequestHandler):
                     data = local_gacha.parameters()
                 else:
                     try:
-                        characters = local_gacha.draw(self.server.db, user_id, payload["num"])
+                        characters = local_gacha.draw(
+                            self.server.db, user_id, payload["num"], payload.get("local_request_id"))
+                    except local_gacha.RequestConflict:
+                        self.respond(409, {"error": "local request id conflict"})
+                        return
                     except (LookupError, OverflowError):
                         self.respond(409, {"error": "local gacha unavailable"})
                         return

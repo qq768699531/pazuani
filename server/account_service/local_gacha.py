@@ -1,12 +1,28 @@
 """自建免费好友抽取模拟，规则和概率均不代表原版服务。"""
 
 import json
+import re
 
 import character_inventory
 import database
 
 
 MAX_INVENTORY = character_inventory.MAX_INT
+
+
+class RequestConflict(Exception):
+    pass
+
+
+def initialize(db):
+    with database.connect(db) as connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS local_gacha_draws ("
+            "id INTEGER PRIMARY KEY, "
+            "user_id TEXT NOT NULL REFERENCES original_test_saves(user_id) ON DELETE CASCADE, "
+            "request_id TEXT, count INTEGER NOT NULL, result TEXT NOT NULL, "
+            "UNIQUE(user_id, request_id))"
+        )
 
 
 def parameters():
@@ -32,16 +48,28 @@ def parameters():
     }
 
 
-def draw(db, user_id, count):
+def draw(db, user_id, count, request_id=None):
     """从存档初始角色制作 1 或 10 个副本；失败抛出异常，不返回成功结果。"""
     if not isinstance(user_id, str) or not user_id or len(user_id.encode("utf-8")) > 256:
         raise ValueError("invalid user id")
     if type(count) is not int or count not in (1, 10):
         raise ValueError("invalid draw count")
+    if request_id is not None and (not isinstance(request_id, str)
+                                   or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", request_id)):
+        raise ValueError("invalid local request id")
 
     with database.connect(db) as connection:
         connection.execute("BEGIN IMMEDIATE")
         with connection:
+            if request_id is not None:
+                previous = connection.execute(
+                    "SELECT count, result FROM local_gacha_draws WHERE user_id = ? AND request_id = ?",
+                    (user_id, request_id),
+                ).fetchone()
+                if previous is not None:
+                    if previous[0] != count:
+                        raise RequestConflict("local request id reused")
+                    return json.loads(previous[1])
             save = connection.execute(
                 "SELECT character_id FROM original_test_saves WHERE user_id = ?", (user_id,)
             ).fetchone()
@@ -82,4 +110,8 @@ def draw(db, user_id, count):
                     "VALUES (?, ?, ?, ?)", (user_id, char_id, serial_no, data)
                 )
                 results.append(json.loads(data))
+            connection.execute(
+                "INSERT INTO local_gacha_draws (user_id, request_id, count, result) VALUES (?, ?, ?, ?)",
+                (user_id, request_id, count, json.dumps(results, ensure_ascii=True)),
+            )
             return results
