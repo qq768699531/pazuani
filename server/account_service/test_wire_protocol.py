@@ -207,7 +207,7 @@ class WireProtocolTest(unittest.TestCase):
                 server.server_close()
                 thread.join()
 
-    def test_request_log_shows_full_target(self):
+    def test_request_log_redacts_queries_and_unknown_targets(self):
         with tempfile.TemporaryDirectory() as directory:
             server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"))
             thread = threading.Thread(target=server.serve_forever)
@@ -221,9 +221,11 @@ class WireProtocolTest(unittest.TestCase):
                         response = connection.getresponse()
                         response.read()
                         connection.close()
-                self.assertIn('HTTP GET "' + service.VERSION_PATH + '?secret-query" 404',
+                self.assertIn('HTTP GET "' + service.VERSION_PATH + '" 404',
                               logs.output[0])
-                self.assertIn('HTTP GET "/unknown-path?private-query" 404', logs.output[1])
+                self.assertIn('HTTP GET "<redacted>" 404', logs.output[1])
+                self.assertNotIn("secret-query", logs.output[0])
+                self.assertNotIn("private-query", logs.output[1])
                 with self.assertLogs(level="INFO") as logs:
                     connection = http.client.HTTPConnection(*server.server_address, timeout=5)
                     target = "/" + "a" * 2100 + "?value=complete"
@@ -232,24 +234,89 @@ class WireProtocolTest(unittest.TestCase):
                     self.assertEqual(response.status, 501)
                     response.read()
                     connection.close()
-                self.assertIn('HTTP CUSTOM "' + target + '" 501', logs.output[0])
+                self.assertIn('HTTP CUSTOM "<redacted>" 501', logs.output[0])
                 with self.assertLogs(level="INFO") as logs:
                     with socket.create_connection(server.server_address, timeout=5) as connection:
                         connection.sendall(b"GET / HTTP/9.9\r\n\r\n")
                         self.assertTrue(connection.recv(4096))
-                self.assertIn('HTTP - "" 505', logs.output[0])
+                self.assertIn('HTTP - "<redacted>" 505', logs.output[0])
             finally:
                 server.shutdown()
                 server.server_close()
                 thread.join()
 
-    def test_request_log_escapes_control_characters(self):
+    def test_request_log_redacts_control_characters(self):
         handler = object.__new__(app.AccountHandler)
         handler.command = "GET"
         handler.path = "/line\nbreak?value=visible"
         with self.assertLogs(level="INFO") as logs:
             handler.log_request(404)
-        self.assertIn(r'"/line\nbreak?value=visible"', logs.output[0])
+        self.assertIn('"<redacted>"', logs.output[0])
+        self.assertNotIn("visible", logs.output[0])
+
+    def test_diagnostics_are_opt_in_and_isolated_from_access_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            db = os.path.join(directory, "db.sqlite")
+            with mock.patch.dict(os.environ, {}, clear=True):
+                server = app.AccountServer(("127.0.0.1", 0), db)
+                self.assertIsNone(server.diagnostic_stream)
+                server.server_close()
+            with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": diagnostic}, clear=True):
+                with mock.patch.object(app, "original_test_address", return_value=True):
+                    server = app.AccountServer(("127.0.0.1", 0), db, original_test_enabled=True)
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                with self.assertLogs(level="INFO") as logs:
+                    connection = http.client.HTTPConnection(*server.server_address, timeout=5)
+                    connection.request("POST", "/unknown?secret=query", body=b"secret-body",
+                                       headers={"Authorization": "example-credential"})
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 404)
+                    response.read()
+                    connection.close()
+                self.assertNotIn("secret", logs.output[0])
+                self.assertNotIn("credential", logs.output[0])
+                with open(diagnostic, encoding="utf-8") as file:
+                    record = json.loads(file.readline())
+                self.assertEqual(record["target"], "/unknown?secret=query")
+                self.assertIn(["Authorization", "example-credential"], record["headers"])
+                self.assertEqual(base64.b64decode(record["body_base64"]), b"secret-body")
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
+            self.assertTrue(server.diagnostic_stream.closed)
+
+    def test_diagnostics_reject_nonlocal_or_repository_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            for value, local in ((diagnostic, False), ("relative.log", True), (app.__file__, True)):
+                with self.subTest(value=value, local=local):
+                    with mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": value}, clear=True):
+                        with mock.patch.object(app, "original_test_address", return_value=True):
+                            with self.assertRaises(ValueError):
+                                app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"),
+                                                  original_test_enabled=local)
+
+    def test_diagnostics_allow_runtime_beside_deployed_server(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = os.path.join(directory, "server", "account_service", "app.py")
+            diagnostic = os.path.join(directory, "requests.jsonl")
+            with open(diagnostic, "w", encoding="utf-8"):
+                pass
+            with (mock.patch.object(app, "__file__", source),
+                  mock.patch.object(app, "original_test_address", return_value=True),
+                  mock.patch.dict(os.environ, {"PAZUANI_LOCAL_DIAGNOSTIC_LOG": diagnostic}, clear=True)):
+                server = app.AccountServer(("127.0.0.1", 0), os.path.join(directory, "db.sqlite"),
+                                           original_test_enabled=True)
+                server.server_close()
+            self.assertTrue(server.diagnostic_stream.closed)
 
     def test_unknown_routes_are_not_found(self):
         config = (b"test-cipher", b"test-signature", 63000)

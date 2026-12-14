@@ -1,5 +1,6 @@
 """独立游戏服务及客户端协议入口。"""
 
+import base64
 import hashlib
 import ipaddress
 import json
@@ -9,6 +10,7 @@ import re
 import socket
 import sqlite3
 import sys
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -66,6 +68,7 @@ class AccountServer(ThreadingHTTPServer):
         self.character_inventory_test = character_inventory_test
         self.recovery_rules = recovery_rules
         self.story_gift_catalog = story_gift_catalog if story_gift_catalog is not None else {}
+        self.diagnostic_stream = None
         if local_identity_enabled and not ipaddress.ip_address(address[0]).is_loopback:
             raise ValueError("local identity requires a loopback listener")
         if original_test_enabled and not original_test_address(address):
@@ -78,6 +81,17 @@ class AccountServer(ThreadingHTTPServer):
             raise ValueError("character inventory test requires local test mode")
         if recovery_rules is not None and (not original_test_enabled or not isinstance(recovery_rules, recovery.Rules)):
             raise ValueError("recovery rules require local test mode")
+        diagnostic_path = os.environ.get("PAZUANI_LOCAL_DIAGNOSTIC_LOG")
+        if diagnostic_path:
+            path = Path(diagnostic_path)
+            if (not original_test_enabled or not ipaddress.ip_address(address[0]).is_loopback
+                    or not path.is_absolute()):
+                raise ValueError("diagnostic log requires local test mode and an absolute path")
+            path = path.resolve(strict=True)
+            root = Path(__file__).resolve().parents[2]
+            if (not path.is_file() or path.is_relative_to(Path(__file__).resolve().parents[1])
+                    or (root.joinpath(".git").exists() and path.is_relative_to(root))):
+                raise ValueError("diagnostic log must be an existing file outside the repository")
         accounts.initialize_db(db)
         game_state.initialize_db(db)
         if local_identity_enabled:
@@ -96,6 +110,18 @@ class AccountServer(ThreadingHTTPServer):
         if ":" in address[0]:
             self.address_family = socket.AF_INET6
         super().__init__(address, AccountHandler)
+        if diagnostic_path:
+            try:
+                self.diagnostic_stream = path.open("a", encoding="utf-8")
+            except OSError:
+                super().server_close()
+                raise
+            self.diagnostic_lock = threading.Lock()
+
+    def server_close(self):
+        super().server_close()
+        if self.diagnostic_stream is not None:
+            self.diagnostic_stream.close()
 
     def handle_error(self, request, client_address):
         # 不输出请求内容、凭据或异常详情。
@@ -107,14 +133,51 @@ class AccountHandler(BaseHTTPRequestHandler):
         super().setup()
         self.connection.settimeout(10)
 
+    def handle_one_request(self):
+        self.request_body = None
+        self.diagnostic_payload = None
+        self.path = ""
+        self.headers = None
+        super().handle_one_request()
+
     def log_message(self, format, *args):
         # URL 和请求头均可能含有敏感信息。
         pass
 
     def log_request(self, code="-", size="-"):
-        path = json.dumps(getattr(self, "path", ""), ensure_ascii=False)
+        target = getattr(self, "path", "").partition("?")[0].partition("#")[0]
         method = getattr(self, "command", None) or "-"
+        if not re.fullmatch(r"[A-Z]{1,16}|-", method):
+            method = "-"
+        if target in service.IMPLEMENTED_POST_PATHS or target in (
+                service.VERSION_PATH, service.TEMPORARY_CREDENTIAL_PATH):
+            path = target
+        elif target in ("/news", "/local/test-session", "/api/accounts", "/api/sessions",
+                        "/api/session", "/api/v1/accounts", "/api/v1/sessions",
+                        "/api/v1/session", "/api/v1/home", "/api/v1/team", "/api/v1/battles",
+                        "/local/identities", "/local/identities/verify", "/local/sessions",
+                        "/local/sessions/verify", "/local/sessions/revoke"):
+            path = target
+        else:
+            path = "<redacted>"
+        path = json.dumps(path)
         logging.info("HTTP %s %s %s", method, path, code)
+        server = getattr(self, "server", None)
+        diagnostic = getattr(server, "diagnostic_stream", None)
+        if diagnostic is not None:
+            headers = getattr(self, "headers", None)
+            body = getattr(self, "request_body", None)
+            record = json.dumps({
+                "method": getattr(self, "command", None),
+                "target": getattr(self, "path", None),
+                "status": code,
+                "headers": list(headers.raw_items()) if headers is not None else [],
+                "body_base64": base64.b64encode(body).decode("ascii") if body is not None else None,
+                "decoded_payload": getattr(self, "diagnostic_payload", None),
+            }, ensure_ascii=True, separators=(",", ":"))
+            with server.diagnostic_lock:
+                diagnostic.write(record + "\n")
+                diagnostic.flush()
 
     def respond(self, status, payload=None):
         body = b"" if payload is None else json.dumps(
@@ -346,6 +409,7 @@ class AccountHandler(BaseHTTPRequestHandler):
                 raise ValueError("invalid request form")
             config = self.server.original_config
             payload = wire_protocol.decode_signed_form(self.request_body, config[0], config[1])
+            self.diagnostic_payload = payload
             if self.path == service.TOKEN_CREDENTIAL_PATH:
                 if not all(isinstance(payload.get(name), str)
                            for name in ("verifier", "session_id", "user_id", "device_id")):
