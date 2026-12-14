@@ -8,6 +8,16 @@ import watch_service
 
 
 class WatchServiceTests(unittest.TestCase):
+    def test_existing_named_mutex_rejects_second_watcher(self):
+        kernel = mock.Mock()
+        kernel.CreateMutexW.return_value = 123
+        with (mock.patch.object(watch_service.ctypes, "WinDLL", return_value=kernel),
+              mock.patch.object(watch_service.ctypes, "set_last_error"),
+              mock.patch.object(watch_service.ctypes, "get_last_error", return_value=183)):
+            with self.assertRaisesRegex(RuntimeError, "已运行"):
+                watch_service.acquire_singleton()
+        kernel.CloseHandle.assert_called_once_with(123)
+
     def test_snapshot_ignores_tests_and_detects_real_code_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -84,6 +94,16 @@ class WatchServiceTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "已被占用"):
                 watch_service.start_service(Path("launcher.py"), 53184, io.StringIO())
         start.assert_not_called()
+
+    def test_server_receives_configured_port(self):
+        child = mock.Mock(pid=10)
+        child.poll.return_value = None
+        with (mock.patch.dict(watch_service.os.environ, {}, clear=True),
+              mock.patch.object(watch_service, "port_is_free", return_value=True),
+              mock.patch.object(watch_service.time, "sleep"),
+              mock.patch.object(watch_service.subprocess, "Popen", return_value=child) as start):
+            watch_service.start_service(Path("server.py"), 53184, io.StringIO())
+        self.assertEqual(start.call_args.kwargs["env"]["PAZUANI_SERVER_PORT"], "53184")
 
 
 if __name__ == "__main__":

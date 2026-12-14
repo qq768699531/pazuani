@@ -369,7 +369,7 @@ class WireProtocolTest(unittest.TestCase):
             request(claim, inventory_enabled=False).respond.assert_called_once_with(
                 503, {"error": "character inventory test not enabled"})
 
-    def test_request_log_identifies_local_resource_handler(self):
+    def test_request_log_identifies_resource_handler(self):
         handler = object.__new__(app.AccountHandler)
         handler.command = "GET"
         handler.path = "/~app03/AssetBundles/v63000/Android/UI/a.assetbundle?token=secret"

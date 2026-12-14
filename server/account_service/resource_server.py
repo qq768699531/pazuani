@@ -1,4 +1,4 @@
-"""启动现有资源和存档的本机联调服务。"""
+"""启动现有资源和存档的服务。"""
 
 import logging
 import os
@@ -8,13 +8,13 @@ import app
 import recovery
 import service
 import story_gifts
-from local_resource_catalog import ResourceCatalog, ResourceHandler
+from resource_catalog import ResourceCatalog, ResourceHandler
 
 
-class LocalHandler(ResourceHandler):
+class ServerHandler(ResourceHandler):
     def local_access(self, allow_adb_reverse=False):
         hosts = self.headers.get_all("Host", [])
-        if (allow_adb_reverse and self.server.server_address == ("127.0.0.1", self.server.local_port)
+        if (allow_adb_reverse and self.server.server_address[0] == "127.0.0.1"
                 and self.client_address[0] == "127.0.0.1"
                 and not self.headers.get_all("Origin") and len(hosts) == 1
                 and hosts[0].lower() in ("localhost:53164", "127.0.0.1:53164")):
@@ -23,8 +23,8 @@ class LocalHandler(ResourceHandler):
 
 
 def main():
-    runtime = Path(os.environ["PAZUANI_LOCAL_RUNTIME"]).resolve(strict=True)
-    port = int(os.environ["PAZUANI_ISOLATED_PORT"])
+    runtime = Path(os.environ["PAZUANI_SERVER_RUNTIME"]).resolve(strict=True)
+    port = int(os.environ["PAZUANI_SERVER_PORT"])
     resource_root = Path((runtime / "resource-root.txt").read_text(encoding="utf-8").strip())
     catalog = ResourceCatalog(resource_root, {
         "AssetListTutorial.txt": runtime / "AssetListTutorial.txt",
@@ -52,10 +52,9 @@ def main():
         restaurant_test_defaults=True, character_inventory_test=True,
         recovery_rules=recovery.load_rules(os.environ),
     )
-    server.local_port = port
     server.resource_catalog = catalog
-    server.RequestHandlerClass = LocalHandler
-    logging.info("Local resource server listening on 127.0.0.1:%d", port)
+    server.RequestHandlerClass = ServerHandler
+    logging.info("Resource server listening on 127.0.0.1:%d", port)
     try:
         server.serve_forever()
     finally:
