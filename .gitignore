@@ -21,6 +21,9 @@ mono_crash.*.json
 __pycache__/
 *.py[cod]
 
+# Server runtime data stays outside version control.
+/runtime/
+
 # Export outputs
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.

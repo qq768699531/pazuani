@@ -6,6 +6,13 @@ from resource_catalog import ROOT_PATH, ResourceCatalog
 
 
 class ResourceCatalogTests(unittest.TestCase):
+    def test_empty_default_catalog_exposes_no_placeholder_resources(self):
+        catalog = ResourceCatalog()
+        self.assertEqual(catalog.files, {})
+        self.assertEqual(catalog.manifests, {})
+        with self.assertRaises(ValueError):
+            ResourceCatalog(source_root=Path("."))
+
     def test_only_available_indexed_ui_and_known_events_are_exposed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

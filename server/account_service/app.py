@@ -38,7 +38,6 @@ import story_gifts
 import tutorial_fixture
 import wallet
 import wire_protocol
-from config import game_origins, parse_config
 
 
 MAX_BODY = 4096
@@ -1231,43 +1230,3 @@ class AccountHandler(BaseHTTPRequestHandler):
         else:
             self.request_handler = "session"
             self.session_request(True)
-
-
-def run_configured():
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    host, port, db = parse_config(os.environ)
-    # 非回环部署必须通过本地反向代理提供 HTTPS；本服务本身不终止 TLS。
-    seed_path = os.environ.get("PAZUANI_GAME_SEED")
-    seed = game_state.load_seed(seed_path) if seed_path else None
-    original_config = service.load_config(os.environ)
-    character_catalog = service.load_character_catalog(os.environ.get("PAZUANI_CHARACTER_CATALOG"))
-    story_gift_catalog = story_gifts.load_catalog(os.environ.get("PAZUANI_STORY_GIFTS"))
-    local_mode = os.environ.get("PAZUANI_LOCAL_IDENTITY", "0")
-    if local_mode not in ("0", "1"):
-        raise ValueError("PAZUANI_LOCAL_IDENTITY must be 0 or 1")
-    original_test = os.environ.get("PAZUANI_ORIGINAL_LOCAL_TEST", "0")
-    if original_test not in ("0", "1"):
-        raise ValueError("PAZUANI_ORIGINAL_LOCAL_TEST must be 0 or 1")
-    character_defaults = os.environ.get("PAZUANI_CHARACTER_TEST_DEFAULTS", "0")
-    if character_defaults not in ("0", "1"):
-        raise ValueError("PAZUANI_CHARACTER_TEST_DEFAULTS must be 0 or 1")
-    inventory_test = os.environ.get("PAZUANI_CHARACTER_INVENTORY_TEST", "0")
-    if inventory_test not in ("0", "1"):
-        raise ValueError("PAZUANI_CHARACTER_INVENTORY_TEST must be 0 or 1")
-    restaurant_defaults = os.environ.get("PAZUANI_RESTAURANT_TEST_DEFAULTS", "0")
-    if restaurant_defaults not in ("0", "1"):
-        raise ValueError("PAZUANI_RESTAURANT_TEST_DEFAULTS must be 0 or 1")
-    server = AccountServer((host, port), db, game_origins(os.environ), seed,
-                           original_config, local_identity_enabled=local_mode == "1",
-                           original_test_enabled=original_test == "1",
-                           character_catalog=character_catalog,
-                           character_test_defaults=character_defaults == "1",
-                           story_gift_catalog=story_gift_catalog,
-                           restaurant_test_defaults=restaurant_defaults == "1",
-                           character_inventory_test=inventory_test == "1",
-                           recovery_rules=recovery.load_rules(os.environ))
-    logging.info("Account service listening on %s:%d", host, port)
-    try:
-        server.serve_forever()
-    finally:
-        server.server_close()

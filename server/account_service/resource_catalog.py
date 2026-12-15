@@ -16,7 +16,13 @@ EVENT_NAME = re.compile(
 
 
 class ResourceCatalog:
-    def __init__(self, source_root, lists):
+    def __init__(self, source_root=None, lists=None):
+        if source_root is None and lists is None:
+            self.files = {}
+            self.manifests = {}
+            return
+        if source_root is None or lists is None:
+            raise ValueError("resource root and asset lists must be configured together")
         source_root = pathlib.Path(source_root).resolve(strict=True)
         self.files = {}
         self.manifests = {}

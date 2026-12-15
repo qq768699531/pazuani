@@ -1,29 +1,32 @@
-﻿param([switch]$NoFollow, [switch]$EnableDiagnostics)
+﻿param([switch]$NoFollow, [switch]$EnableDiagnostics,
+      [ValidateRange(1, 65535)][int]$Port = 53184)
 
 $ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot
-if (Test-Path -LiteralPath (Join-Path $root 'watch_service.py') -PathType Leaf) {
-    $root = Split-Path (Split-Path $root -Parent) -Parent
-}
+$serverRoot = $PSScriptRoot
+$root = Split-Path $serverRoot -Parent
 $runtime = Join-Path $root 'runtime'
-$log = Join-Path $runtime 'resource-candidate-53184.log'
-$watcher = Join-Path $root 'server\account_service\watch_service.py'
-$launcher = Join-Path $root 'server\account_service\resource_server.py'
+$log = Join-Path $runtime "resource-candidate-$Port.log"
+$watcher = Join-Path $serverRoot 'watchdog_runner.py'
+$launcher = Join-Path $serverRoot 'main.py'
 $control = Join-Path $runtime 'private'
 $startedWatcher = $null
 $ready = $false
 
 try {
-    foreach ($path in @($watcher, $launcher, $log, $control,
-            (Join-Path $runtime 'resource-root.txt'),
-            (Join-Path $root 'server\news\__init__.py'),
-            (Join-Path $root 'server\news\index.html'))) {
+    New-Item -ItemType Directory -Force -Path @($runtime, $control) | Out-Null
+    $logStream = [System.IO.File]::Open(
+        $log, [System.IO.FileMode]::OpenOrCreate,
+        [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)
+    $logStream.Dispose()
+    foreach ($path in @($watcher, $launcher,
+            (Join-Path $serverRoot 'news\__init__.py'),
+            (Join-Path $serverRoot 'news\index.html'))) {
         if (-not (Test-Path -LiteralPath $path)) {
             throw '服务文件或本地配置缺失，请检查安装目录。'
         }
     }
 
-    $listeners = @(Get-NetTCPConnection -State Listen -LocalPort 53184 -ErrorAction SilentlyContinue)
+    $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
     if ($listeners.Count -gt 1) {
         throw '端口存在多个监听，未启动服务。'
     }
@@ -39,10 +42,6 @@ try {
         Write-Host '服务已运行，不重复启动。'
     } else {
         $python = (Get-Command python.exe -ErrorAction Stop).Source
-        $pythonw = Join-Path (Split-Path $python) 'pythonw.exe'
-        if (-not (Test-Path -LiteralPath $pythonw)) {
-            throw '未找到 Python 图形进程启动器。'
-        }
         & $python -c "import sys, watchdog; from importlib.metadata import version; sys.exit(version('watchdog') != '7.1.0')" 2>$null
         if ($LASTEXITCODE -ne 0) {
             throw 'watchdog 监听依赖缺失或版本不符，请按启动说明安装。'
@@ -66,16 +65,17 @@ try {
             $env:PAZUANI_COLLECTION_FULL_TEST_USER_FILE = $fullUser
         }
         $args = @(
-            '-u', "`"$watcher`"", '--launcher', "`"$launcher`"", '--port', '53184',
+            '-u', "`"$watcher`"", '--launcher', "`"$launcher`"", '--port', "$Port",
             '--control-dir', "`"$control`"", '--log', "`"$log`""
         )
-        $process = Start-Process -FilePath $pythonw -ArgumentList $args -WorkingDirectory $root -PassThru
+        $process = Start-Process -FilePath $python -ArgumentList $args `
+            -WorkingDirectory $serverRoot -WindowStyle Hidden -PassThru
         $startedWatcher = $process
         for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Seconds 1
             $process.Refresh()
             if ($process.HasExited) { break }
-            $listeners = @(Get-NetTCPConnection -State Listen -LocalPort 53184 -ErrorAction SilentlyContinue)
+            $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
             if ($listeners.Count -eq 1 -and $listeners[0].LocalAddress -eq '127.0.0.1') {
                 $child = Get-CimInstance Win32_Process -Filter "ProcessId=$($listeners[0].OwningProcess)"
                 if ($child -and $child.ParentProcessId -eq $process.Id -and

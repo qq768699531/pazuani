@@ -10,28 +10,30 @@ from pathlib import Path
 
 @unittest.skipUnless(os.name == "nt" and shutil.which("powershell.exe"), "需要 Windows PowerShell")
 class StartServerTests(unittest.TestCase):
-    def run_launcher(self, existing, diagnostics=False, test_user=False, in_tree=False,
+    def run_launcher(self, existing, diagnostics=False, test_user=False,
                      follow=False, startup_timeout=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            account = root / "server" / "account_service"
-            news = root / "server" / "news"
-            private = root / "runtime" / "private"
+            server = root / "server"
+            account = server / "account_service"
+            news = server / "news"
+            runtime = root / "runtime"
+            private = runtime / "private"
             account.mkdir(parents=True)
             news.mkdir(parents=True)
-            private.mkdir(parents=True)
-            for path in (account / "watch_service.py", account / "resource_server.py",
-                         root / "runtime" / "resource-root.txt",
-                         root / "runtime" / "resource-candidate-53184.log",
-                         private / "requests.jsonl", news / "__init__.py", news / "index.html",
-                         root / "python.exe", root / "pythonw.exe"):
+            if diagnostics or test_user:
+                private.mkdir(parents=True)
+            for path in (server / "watchdog_runner.py", server / "main.py",
+                         news / "__init__.py", news / "index.html",
+                         root / "python.exe"):
                 path.touch()
             if diagnostics:
                 (private / "enable-diagnostics").touch()
+                (private / "requests.jsonl").touch()
             if test_user:
                 (private / "collection-test-user.txt").touch()
-            launcher = (account if in_tree else root) / "start_server.ps1"
-            shutil.copyfile(Path(__file__).with_name("start_server.ps1"), launcher)
+            launcher = server / "start_server.ps1"
+            shutil.copyfile(Path(__file__).resolve().parents[1] / "start_server.ps1", launcher)
             escaped = str(root).replace("'", "''")
             script = f"""
 $root = '{escaped}'
@@ -49,14 +51,16 @@ function Get-NetTCPConnection {{
 function Get-CimInstance {{
     param($ClassName, $Filter)
     if ($Filter -eq 'ProcessId=200') {{
-        [pscustomobject]@{{ParentProcessId=300; CommandLine="$root\\server\\account_service\\resource_server.py"}}
+        [pscustomobject]@{{ParentProcessId=300; CommandLine="$root\\server\\main.py"}}
     }} else {{
-        [pscustomobject]@{{CommandLine="$root\\server\\account_service\\watch_service.py"}}
+        [pscustomobject]@{{CommandLine="$root\\server\\watchdog_runner.py"}}
     }}
 }}
 function Get-Command {{ [pscustomobject]@{{Source='{sys.executable.replace("'", "''")}'}} }}
 function Start-Sleep {{}}
 function Start-Process {{
+    param($FilePath, $ArgumentList, $WorkingDirectory, $WindowStyle, [switch]$PassThru)
+    if ($WindowStyle -ne 'Hidden') {{ throw '监听器窗口未隐藏' }}
     $global:fakeStarts++
     $process = [pscustomobject]@{{Id=300; HasExited=$false}}
     $process | Add-Member -MemberType ScriptMethod -Name Refresh -Value {{}}
@@ -78,6 +82,8 @@ function Get-Content {{
 if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {{ throw '入口失败' }}
 if ($global:fakeStarts -ne {0 if existing else 1}) {{ throw '启动次数错误' }}
 if ($global:fakeFollow -ne ${str(follow).lower()}) {{ throw '日志跟随状态错误' }}
+if (-not (Test-Path "$root\\runtime\\private")) {{ throw '运行目录未创建' }}
+if (-not (Test-Path "$root\\runtime\\resource-candidate-53184.log")) {{ throw '日志文件未创建' }}
 if (-not $global:fakeExisting) {{
     if ($env:PAZUANI_SERVER_RUNTIME -ne "$root\\runtime") {{ throw '运行目录配置错误' }}
     if ([bool]$env:PAZUANI_LOCAL_DIAGNOSTIC_LOG -ne ${str(diagnostics).lower()}) {{
@@ -106,8 +112,8 @@ if (-not $global:fakeExisting) {{
         self.run_launcher(existing=False)
         self.run_launcher(existing=False, diagnostics=True, test_user=True)
 
-    def test_repository_entry_and_log_follow(self):
-        self.run_launcher(existing=False, in_tree=True, follow=True)
+    def test_server_root_entry_and_log_follow(self):
+        self.run_launcher(existing=False, follow=True)
 
     def test_startup_timeout_stops_only_launched_watcher(self):
         self.run_launcher(existing=False, startup_timeout=True)

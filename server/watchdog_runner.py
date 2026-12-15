@@ -1,4 +1,4 @@
-"""服务的单实例代码监听器，仅管理自己启动的进程。"""
+"""统一服务看门狗；业务代码由 server/main.py 组合启动。"""
 
 import argparse
 import ctypes
@@ -21,14 +21,17 @@ if os.name == "nt":
 
 POLL_SECONDS = 0.5
 STABLE_SECONDS = 2.0
-SERVICE_DIR = Path(__file__).resolve().parent
-WATCH_DIRS = (SERVICE_DIR, SERVICE_DIR.parent / "news")
+SERVER_DIR = Path(__file__).resolve().parent
+WATCH_DIRS = (SERVER_DIR / "account_service", SERVER_DIR / "news")
+WATCH_FILES = (SERVER_DIR / "main.py",)
 
 
 def source_snapshot():
     files = {}
+    for path in WATCH_FILES:
+        files[path] = path.read_bytes()
     for directory in WATCH_DIRS:
-        for path in directory.glob("*.py"):
+        for path in directory.rglob("*.py"):
             if path.name.startswith("test_") or path.name == Path(__file__).name:
                 continue
             files[path] = path.read_bytes()
@@ -129,7 +132,7 @@ def start_service(launcher, port, log_stream):
     if not port_is_free(port):
         raise RuntimeError(f"端口 {port} 已被占用，未启动服务")
     process = subprocess.Popen(
-        [sys.executable, "-u", str(launcher)], cwd=SERVICE_DIR.parent.parent,
+        [sys.executable, "-u", str(launcher)], cwd=SERVER_DIR,
         stdin=subprocess.DEVNULL, stdout=log_stream, stderr=subprocess.STDOUT,
         close_fds=True, env={**os.environ, "PAZUANI_SERVER_PORT": str(port)},
     )
@@ -208,10 +211,14 @@ class ServiceReloader:
             return
         for name in (event.src_path, getattr(event, "dest_path", "")):
             path = Path(name)
-            if (path.parent in WATCH_DIRS and
-                    ((path.suffix == ".py" and not path.name.startswith("test_")
-                      and path.name != Path(__file__).name)
-                     or (path.parent.name == "news" and path.name == "index.html"))):
+            if path in WATCH_FILES:
+                self._native_event(event)
+                return
+            in_account_service = path.is_relative_to(WATCH_DIRS[0])
+            in_news = path.is_relative_to(WATCH_DIRS[1])
+            if ((in_account_service and path.suffix == ".py" and
+                 not path.name.startswith("test_") and path.name != Path(__file__).name)
+                    or (in_news and path == WATCH_DIRS[1] / "index.html")):
                 self._native_event(event)
                 return
 
@@ -220,8 +227,10 @@ def watch(launcher, port, stop_path, log_stream):
     validate_sources(source_snapshot())
     reloader = ServiceReloader(launcher, port, log_stream)
     observer = Observer()
-    for directory in WATCH_DIRS:
+    for directory in {path.parent for path in WATCH_FILES}:
         observer.schedule(reloader.trick, str(directory), recursive=False)
+    for directory in WATCH_DIRS:
+        observer.schedule(reloader.trick, str(directory), recursive=True)
     observer.start()
     started = True
     try:

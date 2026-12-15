@@ -8,7 +8,7 @@ from contextlib import closing
 import character_detail
 import character_detail_simulation
 import character_inventory
-from test_character_detail import fixture
+from .test_character_detail import fixture
 
 
 def stock(em_id=0, model_id=1, name="1"):
